@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style><title>Fortune Scrunch</title><meta name="description" content="Crack open a wax-coated squishy, find three hidden pearls and read your fortune. Or send one to a friend."><meta property="og:title" content="Fortune Scrunch"><meta property="og:description" content="Crack open a squishy, find the pearls, read your fortune. Or send one to a friend."><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style><title>Fortune Scrunch</title><meta name="description" content="Crack open a wax-coated squishy, find three hidden pearls and read your fortune. Or send one to a friend."><meta property="og:title" content="Fortune Scrunch"><meta property="og:description" content="Crack open a squishy, find the pearls, read your fortune. Or send one to a friend."><meta property="og:type" content="website"><meta property="og:url" content="https://fortunecrunch.vercel.app/"><meta property="og:image" content="https://fortunecrunch.vercel.app/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://fortunecrunch.vercel.app/og.png"></head><body>
 <title>Fortune Scrunch</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Crack open a wax-coated squishy, find three hidden pearls and read your fortune. Or send one to a friend.">
@@ -876,7 +876,7 @@ function disposeAll(){
 function build(){
   lastFortune=null;lastNums=null;target=null;peekHinted=false;
   {const words=(st.text||'').trim().split(/\s+/).length,effL=(words>1||(st.text||'').length>6)?Math.min(st.layers,3):st.layers;WX=Math.min(.11,.016*Math.pow(effL,.62));}
-  giftUI();$('#hand').classList.toggle('xmas',!!(st.pick&&['ginger','tree'].includes(st.pick.id)));pressCount=0;flatHinted=false;flat={f:0,active:false};flatArrow(false);playT0=lastAct=performance.now();fortRead=false;flatCand=null;$('#endwrap').hidden=true;$('#bigmsg').hidden=true;
+  giftUI();$('#msg').style.display=fortuneOn()?'':'none';$('#hand').classList.toggle('xmas',!!(st.pick&&['ginger','tree'].includes(st.pick.id)));pressCount=0;flatHinted=false;flat={f:0,active:false};flatArrow(false);playT0=lastAct=performance.now();fortRead=false;flatCand=null;$('#endwrap').hidden=true;$('#bigmsg').hidden=true;
   ball=null;triOf=null;
   if(st.surprise==='beads'){if(!st.ball||!secret)newSecret();slip=null;$('#msg').hidden=false;}
   else{if(!st.ball||!slip||slip.state==='read'||slip.state==='gone')newSlip();secret=null;$('#slots').innerHTML='';$('#msgOmen').innerHTML='';$('#msg').hidden=true;}
@@ -1369,16 +1369,20 @@ function showFortune(text){
   $('#hint').style.opacity=0;SND.rustle(1);setTimeout(()=>SND.rustle(.6),300);
   // typewriter: one letter at a time, then lucky numbers, then the slip tucks itself up top
   let i=0;const tick=()=>{if(i<=text.length){tx.textContent=text.slice(0,i);if(i%2===0&&text[i-1]&&text[i-1]!==' ')SND.key();i++;typeT=setTimeout(tick,i===1?650:42);}
-    else{lk.textContent=st.gift?'— '+(st.gift.from||'a friend'):'';typeT=setTimeout(()=>{toMini();finishOne();fortRead=true;},2600);}};tick();
+    else{lk.textContent=st.gift?'— '+(st.gift.from||'a friend'):'';typeT=setTimeout(()=>{toMini();finishOne();fortRead=true;if(!st.gift){markUsedToday();setTimeout(()=>{giftUI();toast('That was today\u2019s fortune. Next one tomorrow',0);},2200);}},2600);}};tick();
 }
 // after reading, the slip rolls itself up into a little scroll on the left; hover or tap to read it again
 const scrollBtn=$('#scrollBtn');let scrollOpen=false,scrollT=0,leaveT=0;
-function fortuneOn(){return st.fortune!==false||!!st.gift;}
+const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
+function usedToday(){try{return localStorage.getItem('fs_fday')===todayKey();}catch(e){return false;}}
+function markUsedToday(){try{localStorage.setItem('fs_fday',todayKey());}catch(e){}}
+function untilTomorrow(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),min=Math.max(1,Math.round((m-n)/60000)),h=Math.floor(min/60);return h?h+'h '+(min%60)+'m':min+'m';}
+function fortuneOn(){return !!st.gift||(st.fortune!==false&&!usedToday());}
 // a gift's pearls carry the sender's words, not a fortune: hide the fortune switch and show 'Fortune' hollow
-function giftUI(){const g=!!st.gift;$('#fortBtn').setAttribute('aria-pressed',g?false:st.fortune!==false);$('#brand').classList.toggle('fortoff',g||st.fortune===false);}
+function giftUI(){const g=!!st.gift;$('#fortBtn').setAttribute('aria-pressed',g?false:fortuneOn());$('#brand').classList.toggle('fortoff',g||!fortuneOn());}
 function setFortune(on){st.fortune=on;try{localStorage.setItem('scr_fortune',on?'1':'0');}catch(e){}$('#fortBtn').setAttribute('aria-pressed',on);giftUI();
   $('#msg').style.display=fortuneOn()?'':'none';if(!fortuneOn()){$('#slipwrap').hidden=true;}if(cgeo)placeBeads();}
-$('#fortBtn').onclick=()=>{if(st.gift){toast('This one carries a note, not a fortune',0);return;}setFortune(!fortuneOn());toast(fortuneOn()?'Fortune mode on':'Just squishing',0);};
+$('#fortBtn').onclick=()=>{if(st.gift){toast('This one carries a note, not a fortune',0);return;}if(usedToday()){toast('Next fortune in '+untilTomorrow(),0);return;}setFortune(!fortuneOn());toast(fortuneOn()?'Fortune mode on':'Just squishing',0);};
 try{if(localStorage.getItem('scr_fortune')==='0')st.fortune=false;}catch(e){}
 function toMini(){const w=$('#slipwrap');w.classList.add('drop');setTimeout(()=>{w.hidden=true;w.classList.remove('drop');},650);floorSlip($('#slipText').textContent,st.gift?(st.gift.from||''):'',st.gift?'':$('#slipLucky').textContent);
   $('#afterRow').hidden=false;$('#giftCta').hidden=!st.gift;return;$('#sendLink').setAttribute('aria-label',st.gift?'Send one back':'Send one to a friend');$('#sendLink').title=st.gift?'Send one back':'Send one to a friend';w.classList.add('mini');}
@@ -1651,7 +1655,7 @@ function addPuddle(x,z,amt){let P=null;for(const p of yolk.puddles)if(Math.hypot
   P.want=Math.min(.5,Math.sqrt(P.want*P.want+amt*6));}
 
 /* ---------- send one to a friend: the words ride in the link, packed into letters and digits ---------- */
-const ART_URL='https://claude.ai/artifact/SUPJwzm6Q6iMFAJJh6P8gn',B62='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const ART_URL='https://fortunecrunch.vercel.app/',B62='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 function pack(str){const by=new TextEncoder().encode(str);let n=1n;for(const b of by)n=n*256n+BigInt(b);let o='';while(n>0n){o=B62[Number(n%62n)]+o;n/=62n;}return o;}
 function unpack(o){let n=0n;for(const ch of o){const v=B62.indexOf(ch);if(v<0)throw new Error('bad');n=n*62n+BigInt(v);}const by=[];while(n>1n){by.unshift(Number(n%256n));n/=256n;}return new TextDecoder().decode(new Uint8Array(by));}
 function shareBase(){const h=location.hostname;if(/^https?:$/.test(location.protocol)&&h&&h!=='localhost'&&!/claude|anthropic|usercontent/.test(h))return location.origin+location.pathname;return ART_URL;}
