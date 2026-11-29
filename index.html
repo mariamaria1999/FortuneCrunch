@@ -1,6 +1,9 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style><title>Fortune Scrunch</title><meta name="description" content="Crack open a wax-coated squishy, find three hidden pearls and read your fortune. Or send one to a friend."><meta property="og:title" content="Fortune Scrunch"><meta property="og:description" content="Crack open a squishy, find the pearls, read your fortune. Or send one to a friend."><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"></head><body>
 <title>Fortune Scrunch</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Crack open a wax-coated squishy, find three hidden pearls and read your fortune. Or send one to a friend.">
+<meta property="og:title" content="Fortune Scrunch">
+<meta property="og:description" content="Crack open a squishy, find the pearls, read your fortune. Or send one to a friend.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Josefin+Sans:wght@700&family=DM+Sans:wght@400;500;600&family=Courier+Prime:wght@400;700&display=swap">
 <style>
 /* Layout: control panel beside a big square "studio" where a 3D wax-coated letter stands facing you; stage on top on phones */
@@ -1434,7 +1437,7 @@ function moveFlat(cy){
 // after the slip is vacuumed away: fresh pearls, a fresh fortune
 function reseedFortune(){$('#slipwrap').hidden=true;$('#floorNote').hidden=true;
   for(let i=floorPapers.length-1;i>=0;i--)if(floorPapers[i].gone){const f=floorPapers[i];f.mesh.geometry.dispose();f.mesh.material.map&&f.mesh.material.map.dispose();f.mesh.material.dispose();floorPapers.splice(i,1);}
-  if(!fortuneOn())return;if(secret)for(const b of secret.beads)if(b.mesh.parent)b.mesh.parent.remove(b.mesh);
+  if(!fortuneOn()||st.gift)return;if(secret)for(const b of secret.beads)if(b.mesh.parent)b.mesh.parent.remove(b.mesh);
   const g=st.gift;st.gift=null;newSecret();st.gift=g;placeBeads();if(typeof slip!=='undefined'&&slip&&slip.state==='read')slip.state='gone';
   fortRead=false;flatHinted=false;flatArrow(false);$('#msg').hidden=false;
   setTimeout(()=>{$('#hint').textContent='Gone! A new fortune is hiding in there…';$('#hint').style.opacity=1;setTimeout(()=>{$('#hint').style.opacity=0;},3200);},500);}
@@ -1654,7 +1657,7 @@ function unpack(o){let n=0n;for(const ch of o){const v=B62.indexOf(ch);if(v<0)th
 function shareBase(){const h=location.hostname;if(/^https?:$/.test(location.protocol)&&h&&h!=='localhost'&&!/claude|anthropic|usercontent/.test(h))return location.origin+location.pathname;return ART_URL;}
 function parseGift(){const h=location.hash;if(!h.startsWith('#g-'))return false;
   try{let [m,l,a,b,c,from]=unpack(h.slice(3)).split('|');const item=MENU.find(x=>x.id===m)||MENU[+m]||MENU[0];if(!a)return false;
-    if(!b&&!c){const w=a.split(' '),n=Math.ceil(w.length/3);[a,b,c]=[w.slice(0,n).join(' '),w.slice(n,2*n).join(' '),w.slice(2*n).join(' ')];if(!b)b='…';if(!c)c='…';}
+    if(!b&&!c){const w=a.split(' ').filter(Boolean);if(w.length===1)[a,b,c]=['…','…',w[0]];else if(w.length===2)[a,b,c]=['…',w[0],w[1]];else{const n=Math.ceil(w.length/3);[a,b,c]=[w.slice(0,n).join(' '),w.slice(n,2*n).join(' '),w.slice(2*n).join(' ')];if(!c){c=b;b=a;a='…';}}}
     useItem(item);st.layers=[1,3,5,10,50].includes(+l)?+l:item.layers;st.gift={parts:[a,b,c],from:(from||'').trim(),used:false};st.giftCode=h.slice(1);renderLayers();return true;}catch(e){return false;}}
 const TPL=[['Thank you',["You showed up when it mattered. Thank you."]],
  ['Birthday',["The world got better the day you were born."]],
@@ -2227,7 +2230,10 @@ const beadMats=PEARLS.map((c,i)=>new T3.MeshPhysicalMaterial({color:lin(c),rough
 const goldMat=new T3.MeshPhysicalMaterial({color:lin('#e2b64a'),roughness:.18,metalness:.75,clearcoat:1,clearcoatRoughness:.05,emissive:lin('#e2b64a').multiplyScalar(.12)});
 let secret=null;
 const BEADCOLS=PEARLS;
-function newSecret(){const p=st.gift?(st.gift.used=true,st.gift.parts.slice()):SECRETS[Math.floor(Math.random()*SECRETS.length)];secret={parts:p,found:p.map(()=>false),inSlot:p.map(()=>false),beads:[]};
+function drawFortune(){let deck=[];try{deck=JSON.parse(localStorage.getItem('fs_deck')||'[]');}catch(e){}deck=deck.filter(i=>i<SECRETS.length);
+  if(!deck.length){deck=SECRETS.map((_,i)=>i);for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}}
+  const i=deck.shift();try{localStorage.setItem('fs_deck',JSON.stringify(deck));}catch(e){}return SECRETS[i];}
+function newSecret(){const p=st.gift?(st.gift.used=true,st.gift.parts.slice()):drawFortune();secret={parts:p,found:p.map(()=>false),inSlot:p.map(()=>false),beads:[]};
   $('#slots').innerHTML=p.map((_,i)=>`<div class="prow"><span class="slot" data-i="${i}" style="--c:${BEADCOLS[i%3]}"></span><span class="ptext" data-p="${i}"></span></div>`).join('');renderSecret();}
 let lastFound=-1;
 const spell=(t,d0)=>{let i=0;return t.split(' ').map(wd=>{const out=`<span style="white-space:nowrap">`+[...wd].map(c=>`<span class="ch" style="animation-delay:${d0+(i++)*45}ms">${c}</span>`).join('')+'</span>';i++;return out;}).join(' ');};
