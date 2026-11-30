@@ -1417,9 +1417,9 @@ function checkFlatHint(now){if(flatHinted||flat.done||now-flatChk<1000)return;fl
   if(now-lastAct<6000||!flatReady())return;
   flatHinted=true;$('#hint').textContent='Pull it straight down to finish';$('#hint').style.opacity=1;flatArrow(true);}
 function flatArrow(on){const a=$('#flatArrow');if(!a)return;a.hidden=!on;if(!on)a.classList.remove('dragging','last');}
-// the hint only comes once they have really played: pressed 8+ times, cracked some wax,
+// the hint only comes once they have really played: pressed 4+ times, cracked some wax,
 // read the fortune (or played 2 min without finding it), and 45 s since their first press
-function flatReady(){if(pressCount<8||!firstPressT)return false;
+function flatReady(){if(pressCount<4||!firstPressT)return false;
   if(st.layers>0&&!flakes.length)return false;
   const t=performance.now()-firstPressT;if(t<45000)return false;
   if(fortuneOn()&&secret&&!fortRead&&t<120000)return false;return true;}
