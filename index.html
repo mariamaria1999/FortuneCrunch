@@ -563,7 +563,12 @@ button:focus-visible,.upload:focus-within,input:focus-visible,canvas:focus-visib
 .brand .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.gpill{white-space:nowrap}
+/* phones: the gift buttons sit in the bottom row, away from the top icons */
+@media (max-width:760px){.afterrow .gpill{padding:8px 11px;gap:5px}.afterrow{gap:6px;top:auto;bottom:14px;left:58px;right:58px;transform:none;justify-content:center;animation-name:mininb}}
+@keyframes mininb{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
 canvas{touch-action:none}
 .skintag{position:absolute;left:50%;bottom:16px;z-index:6;height:32px;display:flex;align-items:center;padding:0 14px;border-radius:99px;
   border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 72%,transparent);font-family:var(--body);font-size:13px;font-weight:500;color:var(--ink);
