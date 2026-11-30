@@ -721,7 +721,7 @@ const st={shape:'word',custom:false,rare:false,surprise:'beads',layers:1,ball:fa
 let renderer;
 try{renderer=new T3.WebGLRenderer({canvas:cv,antialias:true,alpha:true});}catch(e){stage.insertAdjacentHTML('beforeend','<div class="err">This browser can\'t show 3D.</div>');return;}
 // phones: draw fewer pixels so every press answers at once; drop further if frames run slow
-const PHONE=matchMedia('(pointer:coarse)').matches;let PR=Math.min(PHONE?1.5:2,window.devicePixelRatio||1);
+const PHONE=matchMedia('(pointer:coarse)').matches;let PR=Math.min(PHONE?1.25:2,window.devicePixelRatio||1);
 renderer.setPixelRatio(PR);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=PHONE?T3.PCFShadowMap:T3.PCFSoftShadowMap;
 renderer.outputEncoding=T3.sRGBEncoding;renderer.toneMapping=T3.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
@@ -2087,11 +2087,11 @@ function detach(f,vel){
 }
 let lastT=performance.now(),idle=0,holdTick=0;
 let browsing=false;
-let ftAvg=.016,prT=0;
+let ftAvg=.016,prT=0,shFrame=0;
 function frame(now){
   if(browsing){lastT=now;requestAnimationFrame(frame);return;}
   const rawDt=(now-lastT)/1000,dt=Math.min(.05,rawDt);lastT=now;const fk=k=>1-Math.pow(1-k,dt*60);
-  if(rawDt>0&&rawDt<.5){ftAvg+=(rawDt-ftAvg)*.05;if(now-prT>1500&&ftAvg>.026&&PR>1){PR=Math.max(1,PR-.25);renderer.setPixelRatio(PR);resize(true);prT=now;ftAvg=.016;}}const dtP=slow>0?dt*.3:dt;slow-=dt;
+  if(rawDt>0&&rawDt<.5){ftAvg+=(rawDt-ftAvg)*.05;if(now-prT>1200&&ftAvg>.022&&PR>1){PR=Math.max(1,PR-.125);renderer.setPixelRatio(PR);resize(true);prT=now;ftAvg=.016;}}const dtP=slow>0?dt*.3:dt;slow-=dt;
   for(let i=pending.length-1;i>=0;i--){const p=pending[i];if(now<p.at)continue;pending.splice(i,1);
     const f=p.f;f.state=1;f.anim=0;SND.flake(1-p.ri*.08);
     if(Math.random()<(p.ri>=2?.2:.1))f.detachAt=now+30+Math.random()*140;}
@@ -2148,6 +2148,8 @@ function frame(now){
   stepFx(dtP);stepOrnaments(dtP);stepHeat(dtP);if(pressing||rotating||flat.active)lastAct=performance.now();checkFlatHint(performance.now());stepVac(dtP);stepYolk(dtP,now);stepCam(now);stepFloorPapers(dt);
   if(!camBase)camBase=camera.position.clone();
   if(shake>0){shake-=dt;const k=Math.max(0,shake)/.2*.035;camera.position.set(camBase.x+(Math.random()-.5)*k,camBase.y+(Math.random()-.5)*k,camBase.z);}else camera.position.copy(camBase);
+  // phones: shadows are redrawn every other frame (nobody can see the difference, the phone can)
+  if(PHONE){renderer.shadowMap.autoUpdate=false;if((shFrame=(shFrame+1)%2)===0)renderer.shadowMap.needsUpdate=true;}
   renderer.render(scene,camera);requestAnimationFrame(frame);
 }
 
