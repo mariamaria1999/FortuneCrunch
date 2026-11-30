@@ -1375,7 +1375,8 @@ function newOne(){
   if(st.pick){st.clay=st.pick.clay;st.wax=st.pick.wax;}else{st.clay=CLAYS[Math.floor(Math.random()*(CLAYS.length-1))];st.wax=WAXES[Math.floor(Math.random()*WAXES.length)];}
   // surprises: a golden coat (rare, and always on every 7th one), glitter wax, a golden pearl hiding inside
   let n=0;try{n=+(localStorage.getItem('scr_n')||0)+1;localStorage.setItem('scr_n',n);}catch(e){n=Math.floor(Math.random()*7)+1;}
-  const r=Math.random(),gifted=!!st.gift;st.fuzzy=false;const thermo=!gifted&&(n%7===0||r<.1),glow=!gifted&&!thermo&&r<.18;st.skin=glow?'glow':thermo?'thermo':null;st.glitter=!gifted&&!st.skin&&r<.26;st.rare=!gifted&&!st.skin&&!st.glitter&&r<.32;st.goldPearl=!gifted&&Math.random()<.22?Math.floor(Math.random()*3):-1;st.lucky=false;
+  // each visit: the first one is plain, the second is colour-change wax, then the usual odds
+  visitN++;const r=visitN===1?1:Math.random(),gifted=!!st.gift;st.fuzzy=false;const thermo=!gifted&&visitN!==1&&(visitN===2||n%7===0||r<.1),glow=!gifted&&!thermo&&r<.18;st.skin=glow?'glow':thermo?'thermo':null;st.glitter=!gifted&&!st.skin&&r<.26;st.rare=!gifted&&!st.skin&&!st.glitter&&r<.32;st.goldPearl=!gifted&&Math.random()<.22?Math.floor(Math.random()*3):-1;st.lucky=false;
   if(st.rare)st.wax='#ffcc33';
   if(st.skin==='glow'){// the glow takes the clay's own hue, so wax and clay never fight (no muddy mix)
     const base=new T3.Color(st.clay==='logo'||!/^#/.test(st.clay)?'#f2679f':st.clay),hs={};base.getHSL(hs);const grey=hs.s<.15;
@@ -1399,6 +1400,7 @@ function etherHum(){if(!audio())return;const t=ac.currentTime,out=ac.createGain(
 // a short round label in the middle of the bottom row when this one is special
 let tagT=0;function skinTag(t){const el=$('#skintag');clearTimeout(tagT);el.classList.remove('show');if(!t)return;
   tagT=setTimeout(()=>{el.textContent=t;el.classList.add('show');tagT=setTimeout(()=>el.classList.remove('show'),4200);},900);}
+let visitN=0;
 let toastT=0;function toast(t,delay=0){const el=$('#toast');clearTimeout(toastT);toastT=setTimeout(()=>{el.textContent=t;el.classList.add('show');etherHum();toastT=setTimeout(()=>el.classList.remove('show'),2600);},delay);}
 function showPanel(){const t=$('#tools');if(!t.classList.contains('locked'))return;t.classList.remove('locked');$('#vacBtn').hidden=false;$('#resetBtn').hidden=false;t.style.animation='toolsin .5s ease both';try{localStorage.setItem('scr_unlocked','1');}catch(e){}}
 function finishOne(){setTimeout(showPanel,600);}
