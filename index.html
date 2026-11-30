@@ -564,8 +564,11 @@ canvas{touch-action:none}
 .skintag.show{opacity:1;transform:translate(-50%,0)}
 /* phones: the square sits in the middle of the screen, not stuck to the top */
 @media (max-width:760px) and (orientation:portrait){
+  body{box-sizing:border-box}
   .wrap{min-height:calc(100svh - 40px)}
-  #app:not([hidden]){flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:4svh}
+  #app:not([hidden]){flex:1;display:flex;flex-direction:column}
+  #app:not([hidden]) .stage-col{flex:1;display:flex}
+  #app:not([hidden]) .stage{aspect-ratio:auto;max-width:none;flex:1;min-height:min(120vw,calc(100svh - 150px))}
 }
 </style>
 
@@ -2377,7 +2380,9 @@ function sweep(cx,cy){
 
 /* ---------- input + hand ---------- */
 let lastSz='';
-function resize(force){const r=cv.getBoundingClientRect();if(!r.width)return;const w=Math.round(r.width),h=Math.round(r.height),k=w+'x'+h;if(k===lastSz&&!force)return;lastSz=k;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+function resize(force){const r=cv.getBoundingClientRect();if(!r.width)return;const w=Math.round(r.width),h=Math.round(r.height),k=w+'x'+h;if(k===lastSz&&!force)return;lastSz=k;renderer.setSize(w,h,false);camera.aspect=w/h;if(camera.userData.fov0==null)camera.userData.fov0=camera.fov;
+  // tall phone stage: widen the view so the squishy keeps the same width as in the square
+  const f0=camera.userData.fov0*Math.PI/180;camera.fov=w<h?2*Math.atan(Math.tan(f0/2)*h/w)*180/Math.PI:camera.userData.fov0;camera.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(cv);resize();
 function handAt(x,y){const w=hand.getBoundingClientRect().width||120;const s=w/200;hand.style.transform=`translate(${x-100*s}px,${y-112*s}px)`;hand.classList.remove('off');}
 function placeHand(e){const r=stage.getBoundingClientRect();handAt(e.clientX-r.left,e.clientY-r.top);}
