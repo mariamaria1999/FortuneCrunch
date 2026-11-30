@@ -193,7 +193,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15p
   display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:13px}
 .fnote{margin:0}
 .footbtn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:500;
-  padding:6px 13px;border-radius:99px;cursor:pointer}
+  width:36px;height:36px;justify-content:center;padding:0;border-radius:99px;cursor:pointer}
 .footbtn:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 @media (max-width:760px){.foot{max-width:none}}
 #soundBtn.fbtn{display:none!important}
@@ -695,8 +695,8 @@ canvas{touch-action:none}
   </section>
 </div>
 <footer class="foot">
-  <p class="fnote">Fortune Scrunch · crack it, squish it, read it. © 2026</p>
-  <button class="footbtn" id="themeBtn" aria-label="Switch night mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span class="moon">Night mode</span><span class="sun">Day mode</span></button>
+  <p class="fnote">© 2026 Fortune Scrunch</p>
+  <button class="footbtn" id="themeBtn" aria-label="Switch night mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
