@@ -188,9 +188,16 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15p
 .ic.fbtn:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .ic.fbtn svg{width:23px;height:23px}
 #vacBtn.fbtn{left:max(8px,env(safe-area-inset-left,0px));animation:toolsin .5s ease both}
-#themeBtn.fbtn{right:max(8px,env(safe-area-inset-right,0px))}#themeBtn svg{width:21px;height:21px}
+#themeBtn svg{width:18px;height:18px}
+.foot{max-width:min(760px,calc(100vh - 150px));width:100%;margin:28px auto 0;padding-top:14px;border-top:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.fnote{margin:0}
+.footbtn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:500;
+  padding:6px 13px;border-radius:99px;cursor:pointer}
+.footbtn:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+@media (max-width:760px){.foot{max-width:none}}
 #soundBtn.fbtn{display:none!important}
-#resetBtn.fbtn{right:max(8px,env(safe-area-inset-right,0px));bottom:56px;animation:toolsin .5s ease both}
+#resetBtn.fbtn{right:max(8px,env(safe-area-inset-right,0px));bottom:12px;animation:toolsin .5s ease both}
 .ic.fbtn#vacBtn{width:40px;height:40px;bottom:12px}
 .ic.fbtn#vacBtn svg{width:28px;height:28px}
 .tools .sep{width:22px;height:1px;background:var(--line);margin:2px 0}
@@ -610,7 +617,6 @@ canvas{touch-action:none}
         <div class="skintag" id="skintag" aria-live="polite"></div>
         <button class="ic fbtn" id="vacBtn" hidden aria-label="Vacuum the crumbs" title="Vacuum"><svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="15" width="24" height="17" rx="8" fill="var(--panel)"/><circle cx="10" cy="34" r="2.2" fill="currentColor" stroke="none"/><circle cx="21" cy="34" r="2.2" fill="currentColor" stroke="none"/><g class="veyes"><circle cx="11" cy="22.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="17" cy="22.5" r="1.4" fill="currentColor" stroke="none"/></g><g class="vcur" opacity="0"><circle cx="11" cy="22" r="2.1" fill="currentColor" stroke="none"/><circle cx="17.4" cy="22" r="2.1" fill="currentColor" stroke="none"/><circle cx="11.7" cy="21.3" r=".65" fill="var(--panel)" stroke="none"/><circle cx="18.1" cy="21.3" r=".65" fill="var(--panel)" stroke="none"/></g><path class="vhap" opacity="0" d="M9.4 23q1.6-2 3.2 0M15.8 23q1.6-2 3.2 0" stroke-width="1.6"/><path class="vslp" opacity="0" d="M9.4 22q1.6 1.8 3.2 0M15.8 22q1.6 1.8 3.2 0" stroke-width="1.6"/><path class="vmouth" d="M12 27q2 1.6 4 0"/><ellipse class="vo" cx="14" cy="27.3" rx="1.4" ry="1.7" fill="none" opacity="0"/><path class="vsmile" d="M11.5 26.5q2.5 3 5 0" opacity="0"/><path class="vhose" d="M27 19C34 13 36 12 34 7"/><path class="vnoz" d="M30 7.3L37.1 4.5"/><path class="vsniff" d="M51 30.5l2-1.5M52 33.5h2.5" stroke-width="1.2" opacity="0"/></svg><span class="vzzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span><span class="vsoul" aria-hidden="true"><svg class="vsoulsvg" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="15" width="24" height="17" rx="8" fill="var(--panel)"/><circle cx="10" cy="34" r="2.2" fill="currentColor" stroke="none"/><circle cx="21" cy="34" r="2.2" fill="currentColor" stroke="none"/><g class="veyes"><circle cx="11" cy="22.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="17" cy="22.5" r="1.4" fill="currentColor" stroke="none"/></g><path class="vmouth" d="M12 27q2 1.6 4 0"/><ellipse class="vo" cx="14" cy="27.3" rx="1.4" ry="1.7" fill="none" opacity="0"/><path class="vsmile" d="M11.5 26.5q2.5 3 5 0" opacity="0"/><path class="vhose" d="M27 19C34 13 36 12 34 7"/><path class="vnoz" d="M30 7.3L37.1 4.5"/><path class="vsniff0" d="M51 30.5l2-1.5M52 33.5h2.5" stroke-width="1.2" opacity="0"/></svg></span></button>
         <button class="ic fbtn" id="resetBtn" aria-label="New one" title="New one"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button class="ic fbtn" id="themeBtn" aria-label="Night mode" title="Night mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button>
         <button class="ic fbtn" id="soundBtn" title="Sound" aria-pressed="true" aria-label="Sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="sndWaves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
         <button class="scroll" id="scrollBtn" hidden aria-label="Open your fortune" title="Your fortune"></button>
         
@@ -680,6 +686,10 @@ canvas{touch-action:none}
     <div id="grid"></div>
   </section>
 </div>
+<footer class="foot">
+  <p class="fnote">Fortune Scrunch · crack it, squish it, read it. © 2026</p>
+  <button class="footbtn" id="themeBtn" aria-label="Switch night mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span class="moon">Night mode</span><span class="sun">Day mode</span></button>
+</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
