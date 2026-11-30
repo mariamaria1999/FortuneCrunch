@@ -570,6 +570,9 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webk
 @media (max-width:760px){.afterrow .gpill{padding:8px 11px;gap:5px}.afterrow{gap:6px;top:auto;bottom:14px;left:58px;right:58px;transform:none;justify-content:center;animation-name:mininb}}
 @keyframes mininb{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
 canvas{touch-action:none}
+@media (max-width:760px){#sLayers [data-l="50"]{display:none}
+  .waxrow{flex-wrap:nowrap;justify-content:space-between;gap:8px}.wtitle{white-space:nowrap;font-size:13px}
+  .waxrow .sseg{flex-wrap:nowrap;gap:6px}.waxrow .sseg button{min-width:44px;height:40px;padding:0 8px}}
 .skintag{position:absolute;left:50%;bottom:16px;z-index:6;height:32px;display:flex;align-items:center;padding:0 14px;border-radius:99px;
   border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 72%,transparent);font-family:var(--body);font-size:13px;font-weight:500;color:var(--ink);
   white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,6px);transition:opacity .35s,transform .35s}
@@ -717,14 +720,16 @@ const st={shape:'word',custom:false,rare:false,surprise:'beads',layers:1,ball:fa
 /* ---------- renderer / scene ---------- */
 let renderer;
 try{renderer=new T3.WebGLRenderer({canvas:cv,antialias:true,alpha:true});}catch(e){stage.insertAdjacentHTML('beforeend','<div class="err">This browser can\'t show 3D.</div>');return;}
-renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=T3.PCFSoftShadowMap;
+// phones: draw fewer pixels so every press answers at once; drop further if frames run slow
+const PHONE=matchMedia('(pointer:coarse)').matches;let PR=Math.min(PHONE?1.5:2,window.devicePixelRatio||1);
+renderer.setPixelRatio(PR);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=PHONE?T3.PCFShadowMap:T3.PCFSoftShadowMap;
 renderer.outputEncoding=T3.sRGBEncoding;renderer.toneMapping=T3.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 const scene=new T3.Scene();
 const camera=new T3.PerspectiveCamera(30,1,.1,100);
 const hemi=new T3.HemisphereLight(0xffffff,0x8a93a8,.6);scene.add(hemi);
 const key=new T3.DirectionalLight(0xffffff,1.1);key.position.set(-3,6,6);key.castShadow=true;
-key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.0008;key.shadow.radius=4;scene.add(key);
+key.shadow.mapSize.set(PHONE?768:1024,PHONE?768:1024);key.shadow.bias=-.0008;key.shadow.radius=4;scene.add(key);
 const rim=new T3.DirectionalLight(0xfff4ea,.5);rim.position.set(4,5,-4);scene.add(rim);
 const fillL=new T3.DirectionalLight(0xdfe8ff,.4);fillL.position.set(2,2,8);scene.add(fillL);
 const floor=new T3.Mesh(new T3.PlaneGeometry(40,40),new T3.ShadowMaterial({opacity:.18}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
@@ -1183,7 +1188,7 @@ function crackAt(p,side,R,first){
 let ac=null,master=null,nb=null;
 function audio(){
   if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;
-    ac=new A();master=ac.createGain();master.gain.value=st.sound?.9:0;master.connect(ac.destination);
+    ac=new A({latencyHint:'interactive'});master=ac.createGain();master.gain.value=st.sound?.9:0;master.connect(ac.destination);
     nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
   if(ac.state!=='running')ac.resume().catch(()=>{});return ac;}
 // phones: wake the sound on every touch (it sleeps after the screen locks or the app is switched),
@@ -1217,13 +1222,12 @@ const SND={
   flake(v){if(!audio())return;const tf=tfac(),t=ac.currentTime;for(let i=0;i<3;i++)noise(t+Math.random()*.03,(.004+Math.random()*.01)*(1+tf*3),'bandpass',(1-tf)*(3000+Math.random()*4500)+tf*(500+Math.random()*1200),2.2-tf,(.03+Math.random()*.07)*v*(1+tf*1.5),(Math.random()-.5));},
   land(){if(!audio())return;const n=performance.now();if(n-(SND._ld||0)<35)return;SND._ld=n;noise(ac.currentTime,.012,'bandpass',2200+Math.random()*1500,1.4,.022,(Math.random()-.5));},
   // the pearl coming out: a wet, satisfying 'pop' like the squeeze videos — pressure, a tiny suck, then the pop
+  // pearl pops out: bright and crisp, no low thump - a quick snap, a rising "plip", a tiny sparkle
   pimple(){if(!audio())return;const t=ac.currentTime;
-    const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=3.2;f.frequency.setValueAtTime(950,t);f.frequency.exponentialRampToValueAtTime(260,t+.07);
-    const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.09);
-    const src=ac.createBufferSource();src.buffer=nb;src.connect(f).connect(g).connect(master);src.start(t,Math.random()*.5);src.stop(t+.12);
-    const o=ac.createOscillator(),og=ac.createGain();o.type='sine';o.frequency.setValueAtTime(210,t);o.frequency.exponentialRampToValueAtTime(85,t+.08);
-    og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(.22,t+.006);og.gain.exponentialRampToValueAtTime(.0001,t+.11);o.connect(og).connect(master);o.start(t);o.stop(t+.14);
-    noise(t+.012,.006,'bandpass',3600,6,.12,0);noise(t+.05,.018,'bandpass',1400,4,.06,.1);},
+    noise(t,.008,'highpass',2600,.8,.32,0);
+    const o=ac.createOscillator(),og=ac.createGain();o.type='sine';o.frequency.setValueAtTime(720,t+.004);o.frequency.exponentialRampToValueAtTime(1650,t+.045);
+    og.gain.setValueAtTime(.0001,t+.004);og.gain.exponentialRampToValueAtTime(.2,t+.01);og.gain.exponentialRampToValueAtTime(.0001,t+.1);o.connect(og).connect(master);o.start(t);o.stop(t+.12);
+    noise(t+.03,.005,'bandpass',6500,5,.09,.15);noise(t+.07,.004,'bandpass',8200,6,.05,-.15);},
   // pressure building over the pearl: small wet squeaks
   wetsqk(v=1){if(!audio())return;const t=ac.currentTime;for(let i=0;i<2;i++)noise(t+i*.03+Math.random()*.02,.005+Math.random()*.004,'bandpass',1500+Math.random()*1600,7,.07*v,(Math.random()-.5)*.4);},
   softpop(){if(!audio())return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(880,t+.07);
@@ -2083,14 +2087,16 @@ function detach(f,vel){
 }
 let lastT=performance.now(),idle=0,holdTick=0;
 let browsing=false;
+let ftAvg=.016,prT=0;
 function frame(now){
   if(browsing){lastT=now;requestAnimationFrame(frame);return;}
-  const dt=Math.min(.033,(now-lastT)/1000);lastT=now;const dtP=slow>0?dt*.3:dt;slow-=dt;
+  const rawDt=(now-lastT)/1000,dt=Math.min(.05,rawDt);lastT=now;const fk=k=>1-Math.pow(1-k,dt*60);
+  if(rawDt>0&&rawDt<.5){ftAvg+=(rawDt-ftAvg)*.05;if(now-prT>1500&&ftAvg>.026&&PR>1){PR=Math.max(1,PR-.25);renderer.setPixelRatio(PR);resize(true);prT=now;ftAvg=.016;}}const dtP=slow>0?dt*.3:dt;slow-=dt;
   for(let i=pending.length-1;i>=0;i--){const p=pending[i];if(now<p.at)continue;pending.splice(i,1);
     const f=p.f;f.state=1;f.anim=0;SND.flake(1-p.ri*.08);
     if(Math.random()<(p.ri>=2?.2:.1))f.detachAt=now+30+Math.random()*140;}
   if(ball)stepBall(dt);
-  grip+=((pressing?1:0)-grip)*(pressing?.16:.07);
+  grip+=((pressing?1:0)-grip)*fk(pressing?.22:.07);
   if(strain&&pressing){const k=(now-strain.t0)/strain.need;
     // building tension: the whole thing trembles a little and the wax creaks
     letter.position.x=(Math.random()-.5)*.012*Math.min(1,k)*(1+tfac());if(Math.random()<.12)SND.creak();
@@ -2099,7 +2105,7 @@ function frame(now){
   if(pressing&&!strain&&st.layers>1&&!ball){holdTick=(holdTick||0)+1;if(holdTick%14===0)crackAt(PRESS,pressSide,Math.min(1.25,crackR()*(1+(now-pressT)/900)),false);}
   if(pressing&&squashed<.34+.2*handG){const rate=.42*Math.max(.15,1-squashed/(.34+.2*handG))*dt;squashed+=rate;deform(rate*(1+.6*handG)*(strain?.12:1),1-.45*grip-.15*handG);
     // clay sound: dense little crunches, like stepping in fresh snow
-    let n=rate*260;while(n>0){if(Math.random()<n)SND.snow(.6+Math.random()*.6);n-=1;}}
+    let n=Math.min(2,rate*260);while(n>0){if(Math.random()<n)SND.snow(.6+Math.random()*.6);n-=1;}}
   for(const f of flakes){
     if(f.state===1){
       f.anim=Math.min(1,f.anim+dt*7);const e=easeBack(f.anim);
@@ -2125,13 +2131,13 @@ function frame(now){
         // settle so its lowest point actually touches the table
         const g=m.geometry.getAttribute('position').array,tv=new T3.Vector3();let mn=1e9;const step=Math.max(3,Math.floor(g.length/300)*3);
         for(let i=0;i<g.length;i+=step){tv.set(g[i],g[i+1],g[i+2]).multiply(m.scale).applyQuaternion(m.quaternion);if(tv.y<mn)mn=tv.y;}
-        if(mn<1e8){m.position.y=.002-mn;f.restY=m.position.y;}}}
+        if(mn<1e8){m.position.y=.002-mn;f.restY=m.position.y;}if(PHONE)m.castShadow=false;}}
     }
   }
   // stress: every second of play takes some off; leave it alone and it creeps back
   const playing=pressing||!!pry||rotating;
   if(playing){idleFor=0;relax(dt*1.3);}else{idleFor+=dt;if(idleFor>20)relax(-dt*.35);else if(Math.random()<.02)relax(0);}
-  const hTarget=cam.on&&cam.seen?cam.g:pry?.5:pressing?Math.min(1,.35+(now-pressT)/1400):0;handG+=(hTarget-handG)*(hTarget>handG?.12:.2);poseHand(handG);
+  const hTarget=cam.on&&cam.seen?cam.g:pry?.5:pressing?Math.min(1,.35+(now-pressT)/1400):0;handG+=(hTarget-handG)*fk(hTarget>handG?.18:.2);poseHand(handG);
   if(cgeo&&letter){if(st.surprise==='beads')stepBeads(dt);else stepSlip(dt,now);}
   // keep the table from piling up forever: oldest fallen pieces quietly go away
   // only a couple at a time, and they sink and shrink away rather than blinking out
