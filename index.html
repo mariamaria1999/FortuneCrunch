@@ -558,6 +558,15 @@ button:focus-visible,.upload:focus-within,input:focus-visible,canvas:focus-visib
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 canvas{touch-action:none}
+.skintag{position:absolute;left:50%;bottom:16px;z-index:6;height:32px;display:flex;align-items:center;padding:0 14px;border-radius:99px;
+  border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 72%,transparent);font-family:var(--body);font-size:13px;font-weight:500;color:var(--ink);
+  white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,6px);transition:opacity .35s,transform .35s}
+.skintag.show{opacity:1;transform:translate(-50%,0)}
+/* phones: the square sits in the middle of the screen, not stuck to the top */
+@media (max-width:760px) and (orientation:portrait){
+  .wrap{min-height:calc(100svh - 40px)}
+  #app:not([hidden]){flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:4svh}
+}
 </style>
 
 <div class="wrap">
@@ -595,6 +604,7 @@ canvas{touch-action:none}
           
           
         </div>
+        <div class="skintag" id="skintag" aria-live="polite"></div>
         <button class="ic fbtn" id="vacBtn" hidden aria-label="Vacuum the crumbs" title="Vacuum"><svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="15" width="24" height="17" rx="8" fill="var(--panel)"/><circle cx="10" cy="34" r="2.2" fill="currentColor" stroke="none"/><circle cx="21" cy="34" r="2.2" fill="currentColor" stroke="none"/><g class="veyes"><circle cx="11" cy="22.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="17" cy="22.5" r="1.4" fill="currentColor" stroke="none"/></g><g class="vcur" opacity="0"><circle cx="11" cy="22" r="2.1" fill="currentColor" stroke="none"/><circle cx="17.4" cy="22" r="2.1" fill="currentColor" stroke="none"/><circle cx="11.7" cy="21.3" r=".65" fill="var(--panel)" stroke="none"/><circle cx="18.1" cy="21.3" r=".65" fill="var(--panel)" stroke="none"/></g><path class="vhap" opacity="0" d="M9.4 23q1.6-2 3.2 0M15.8 23q1.6-2 3.2 0" stroke-width="1.6"/><path class="vslp" opacity="0" d="M9.4 22q1.6 1.8 3.2 0M15.8 22q1.6 1.8 3.2 0" stroke-width="1.6"/><path class="vmouth" d="M12 27q2 1.6 4 0"/><ellipse class="vo" cx="14" cy="27.3" rx="1.4" ry="1.7" fill="none" opacity="0"/><path class="vsmile" d="M11.5 26.5q2.5 3 5 0" opacity="0"/><path class="vhose" d="M27 19C34 13 36 12 34 7"/><path class="vnoz" d="M30 7.3L37.1 4.5"/><path class="vsniff" d="M51 30.5l2-1.5M52 33.5h2.5" stroke-width="1.2" opacity="0"/></svg><span class="vzzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span><span class="vsoul" aria-hidden="true"><svg class="vsoulsvg" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="15" width="24" height="17" rx="8" fill="var(--panel)"/><circle cx="10" cy="34" r="2.2" fill="currentColor" stroke="none"/><circle cx="21" cy="34" r="2.2" fill="currentColor" stroke="none"/><g class="veyes"><circle cx="11" cy="22.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="17" cy="22.5" r="1.4" fill="currentColor" stroke="none"/></g><path class="vmouth" d="M12 27q2 1.6 4 0"/><ellipse class="vo" cx="14" cy="27.3" rx="1.4" ry="1.7" fill="none" opacity="0"/><path class="vsmile" d="M11.5 26.5q2.5 3 5 0" opacity="0"/><path class="vhose" d="M27 19C34 13 36 12 34 7"/><path class="vnoz" d="M30 7.3L37.1 4.5"/><path class="vsniff0" d="M51 30.5l2-1.5M52 33.5h2.5" stroke-width="1.2" opacity="0"/></svg></span></button>
         <button class="ic fbtn" id="resetBtn" aria-label="New one" title="New one"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button class="ic fbtn" id="themeBtn" aria-label="Night mode" title="Night mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button>
@@ -1157,7 +1167,20 @@ function audio(){
   if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;
     ac=new A();master=ac.createGain();master.gain.value=st.sound?.9:0;master.connect(ac.destination);
     nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
-  if(ac.state==='suspended')ac.resume();return ac;}
+  if(ac.state!=='running')ac.resume().catch(()=>{});return ac;}
+// phones: wake the sound on every touch (it sleeps after the screen locks or the app is switched),
+// and play through the iPhone silent switch like a video would
+try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
+let silentEl=null;
+function unlockAudio(){const c=audio();if(!c)return;
+  if(!silentEl){try{const r=8000,n=r/10,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};
+    w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+    v.setUint32(24,r,true);v.setUint32(28,r*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+    silentEl=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));silentEl.loop=true;silentEl.setAttribute('playsinline','');silentEl.volume=0.01;}catch(e){}}
+  if(silentEl&&silentEl.paused)silentEl.play().catch(()=>{});
+  if(c.state!=='running')c.resume().catch(()=>{});}
+['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(silentEl)silentEl.pause();}});
 function noise(t,dur,type,f,q,gain,pan){const s=ac.createBufferSource();s.buffer=nb;const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.setValueAtTime(f,t);fl.Q.value=q;
   const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(gain,.0002),t+Math.min(.004,dur/3));g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   let out=g;if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;g.connect(p);out=p;}
@@ -1348,7 +1371,7 @@ function newOne(){
   if(st.skin==='thermo'){const t=[['#ffb3d1','#7b5cff'],['#bfe6ff','#ff6fa8'],['#fff0a8','#ff7a45']][Math.floor(Math.random()*3)];st.wax=t[0];SKIN_U.uC2.value.copy(lin(t[1]));}
   setNight(st.skin==='glow');
   applyWax();build();clearYolk();clearFloorPapers();if(st.gift&&st.gift.from)floorTag(st.gift.from);$('#hint').textContent=st.shape==='egg'?'Crack it, then hold hard on the middle':'Squeeze to crack it open';$('#hint').style.opacity=1;
-  if(st.skin==='thermo')toast(n%7===0?'✦ Every 7th one changes colour · press it ✦':'✦ Colour-change wax · press it ✦',900);else if(st.skin==='glow')toast('✦ Glow-in-the-dark ✦',900);else if(st.glitter)toast('✦ Glitter wax ✦',900);else if(st.rare)toast('✦ Golden coat · rare ✦',900);
+  skinTag(st.skin==='thermo'?'Colour-change wax':st.skin==='glow'?'Glow in the dark':st.glitter?'Glitter wax':st.rare?'Golden coat':'');
 }
 let unlocked=false;try{unlocked=localStorage.getItem('scr_unlocked')==='1';}catch(e){}
 // an airy, futuristic hum for little announcements: soft swelling tones, a breath of shimmer on top
@@ -1360,6 +1383,9 @@ function etherHum(){if(!audio())return;const t=ac.currentTime,out=ac.createGain(
     gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(g,t+.35);gn.gain.exponentialRampToValueAtTime(.0001,t+2);o.connect(gn).connect(out);o.start(t);lfo.start(t);o.stop(t+2.1);lfo.stop(t+2.1);}
   const s2=ac.createBufferSource();s2.buffer=nb;const hp=ac.createBiquadFilter();hp.type='bandpass';hp.frequency.setValueAtTime(5000,t);hp.frequency.exponentialRampToValueAtTime(9000,t+1.2);hp.Q.value=1.2;
   const ng=ac.createGain();ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.025,t+.4);ng.gain.exponentialRampToValueAtTime(.0001,t+1.6);s2.connect(hp).connect(ng).connect(master);s2.start(t,Math.random()*.5);s2.stop(t+1.7);}
+// a short round label in the middle of the bottom row when this one is special
+let tagT=0;function skinTag(t){const el=$('#skintag');clearTimeout(tagT);el.classList.remove('show');if(!t)return;
+  tagT=setTimeout(()=>{el.textContent=t;el.classList.add('show');tagT=setTimeout(()=>el.classList.remove('show'),4200);},900);}
 let toastT=0;function toast(t,delay=0){const el=$('#toast');clearTimeout(toastT);toastT=setTimeout(()=>{el.textContent=t;el.classList.add('show');etherHum();toastT=setTimeout(()=>el.classList.remove('show'),2600);},delay);}
 function showPanel(){const t=$('#tools');if(!t.classList.contains('locked'))return;t.classList.remove('locked');$('#vacBtn').hidden=false;$('#resetBtn').hidden=false;t.style.animation='toolsin .5s ease both';try{localStorage.setItem('scr_unlocked','1');}catch(e){}}
 function finishOne(){setTimeout(showPanel,600);}
