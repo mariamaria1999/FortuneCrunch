@@ -721,15 +721,15 @@ const st={shape:'word',custom:false,rare:false,surprise:'beads',layers:1,ball:fa
 let renderer;
 try{renderer=new T3.WebGLRenderer({canvas:cv,antialias:true,alpha:true});}catch(e){stage.insertAdjacentHTML('beforeend','<div class="err">This browser can\'t show 3D.</div>');return;}
 // phones: draw fewer pixels so every press answers at once; drop further if frames run slow
-const PHONE=matchMedia('(pointer:coarse)').matches;let PR=Math.min(PHONE?1.25:2,window.devicePixelRatio||1);
+const PHONE=matchMedia('(pointer:coarse)').matches;let PR=Math.min(2,window.devicePixelRatio||1);
 renderer.setPixelRatio(PR);
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=PHONE?T3.PCFShadowMap:T3.PCFSoftShadowMap;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T3.PCFSoftShadowMap;
 renderer.outputEncoding=T3.sRGBEncoding;renderer.toneMapping=T3.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 const scene=new T3.Scene();
 const camera=new T3.PerspectiveCamera(30,1,.1,100);
 const hemi=new T3.HemisphereLight(0xffffff,0x8a93a8,.6);scene.add(hemi);
 const key=new T3.DirectionalLight(0xffffff,1.1);key.position.set(-3,6,6);key.castShadow=true;
-key.shadow.mapSize.set(PHONE?768:1024,PHONE?768:1024);key.shadow.bias=-.0008;key.shadow.radius=4;scene.add(key);
+key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.0008;key.shadow.radius=4;scene.add(key);
 const rim=new T3.DirectionalLight(0xfff4ea,.5);rim.position.set(4,5,-4);scene.add(rim);
 const fillL=new T3.DirectionalLight(0xdfe8ff,.4);fillL.position.set(2,2,8);scene.add(fillL);
 const floor=new T3.Mesh(new T3.PlaneGeometry(40,40),new T3.ShadowMaterial({opacity:.18}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
@@ -905,10 +905,37 @@ function paintClay(){
 /* ---------- build: inflated clay letters standing up + a wax coat that stays whole until you squeeze ---------- */
 let vol0=0,letter=null,clay=null,cgeo=null,KV=0,z0=null,TRI=[],alive=[null,null],intact=[null,null],shellPos=null,shellHeat=null,shellNrm=null,
     flakes=[],pending=[],looseCount=0,squashed=0,objH=1;
+/* ---------- landed wax pieces are merged into a few big meshes ----------
+   every loose piece used to be its own draw call (600+ after a good squish, which is what made phones stutter).
+   once a piece lies still on the table, its triangles are copied into one shared mesh per material and the piece is
+   hidden; the moment anything touches it again (hand sweep, vacuum, clean-up) it is taken back out. Looks identical. */
+const FB=new Map(),FB_ATTRS=['position','normal','color','heat'],fbV=new T3.Vector3(),fbN=new T3.Matrix3();
+function fbFor(mat,g){const names=FB_ATTRS.filter(n=>g.getAttribute(n)),key=mat.uuid+'|'+names.join(',');let b=FB.get(key);
+  if(!b){const cap=60000,geo=new T3.BufferGeometry();
+    for(const n of names){const a=new T3.BufferAttribute(new Float32Array(cap*g.getAttribute(n).itemSize),g.getAttribute(n).itemSize);a.setUsage(T3.DynamicDrawUsage);geo.setAttribute(n,a);}
+    geo.setDrawRange(0,0);geo.boundingSphere=new T3.Sphere(new T3.Vector3(),1e3);
+    const mesh=new T3.Mesh(geo,mat);mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.castShadow=!PHONE;pivot.add(mesh);
+    b={geo,mesh,names,cap,used:0,free:[],lo:Infinity,hi:-1};FB.set(key,b);}
+  return b;}
+function fbDirty(b,a,n){b.lo=Math.min(b.lo,a);b.hi=Math.max(b.hi,a+n);}
+function bake(f){const m=f.mesh,g=m.geometry,pa=g.getAttribute('position');if(!pa||pa.count>4000)return;const cnt=pa.count,b=fbFor(m.material,g);
+  let start=-1;for(let i=0;i<b.free.length;i++){const sl=b.free[i];if(sl.n>=cnt){start=sl.a;if(sl.n===cnt)b.free.splice(i,1);else{sl.a+=cnt;sl.n-=cnt;}break;}}
+  if(start<0){if(b.used+cnt>b.cap)return;start=b.used;b.used+=cnt;b.geo.setDrawRange(0,b.used);}
+  m.updateMatrix();const M=m.matrix;fbN.getNormalMatrix(M);
+  for(const n of b.names){const src=g.getAttribute(n).array,dst=b.geo.getAttribute(n).array,it=b.geo.getAttribute(n).itemSize;
+    if(n==='position')for(let i=0;i<cnt;i++)fbV.fromArray(src,i*3).applyMatrix4(M).toArray(dst,(start+i)*3);
+    else if(n==='normal')for(let i=0;i<cnt;i++)fbV.fromArray(src,i*3).applyMatrix3(fbN).normalize().toArray(dst,(start+i)*3);
+    else dst.set(src.subarray(0,cnt*it),start*it);}
+  fbDirty(b,start,cnt);f.baked={b,start,cnt};m.visible=false;m.matrixAutoUpdate=false;}
+function unbake(f){const k=f&&f.baked;if(!k)return;k.b.geo.getAttribute('position').array.fill(0,k.start*3,(k.start+k.cnt)*3);fbDirty(k.b,k.start,k.cnt);
+  k.b.free.push({a:k.start,n:k.cnt});f.baked=null;f.mesh.visible=true;f.mesh.matrixAutoUpdate=true;}
+function fbFlush(){for(const b of FB.values()){if(b.hi<0)continue;for(const n of b.names){const a=b.geo.getAttribute(n),it=a.itemSize;a.updateRange.offset=b.lo*it;a.updateRange.count=(b.hi-b.lo)*it;a.needsUpdate=true;}b.lo=Infinity;b.hi=-1;}}
+function fbStep(){let k=0;for(const f of flakes){if(k>=40)break;if(f.baked||f.state!==2||!f.flat||f.suck||f.vanish||f.dead||f.bead)continue;bake(f);k++;}fbFlush();}
+function fbReset(){for(const b of FB.values()){pivot.remove(b.mesh);b.geo.dispose();}FB.clear();}
 function disposeAll(){
   if(letter){letter.traverse(o=>{if(o.geometry)o.geometry.dispose();});pivot.remove(letter);}
   for(const f of flakes)if(f.state===2){pivot.remove(f.mesh);if(!f.crumb)f.mesh.geometry.dispose();}
-  flakes=[];pending=[];letter=null;clay=null;looseCount=0;
+  fbReset();flakes=[];pending=[];letter=null;clay=null;looseCount=0;
 }
 function build(){
   lastFortune=null;lastNums=null;target=null;peekHinted=false;
@@ -1117,7 +1144,7 @@ function makeFlake(tris,side){
   const gg=new T3.BufferGeometry();gg.setAttribute('position',new T3.BufferAttribute(fp,3));gg.setAttribute('normal',new T3.BufferAttribute(Float32Array.from(Nn),3));
   gg.setAttribute('orig',new T3.BufferAttribute(fo,3));gg.setAttribute('color',new T3.BufferAttribute(Float32Array.from(COL),3));gg.computeBoundingSphere();
   {const hh=new Float32Array(VM.length);if(shellHeat)for(let i=0;i<VM.length;i++)hh[i]=shellHeat.array[VM[i]]||0;gg.setAttribute('heat',new T3.BufferAttribute(hh,1));}
-  const mesh=new T3.Mesh(gg,waxFlake);mesh.position.copy(cen);mesh.castShadow=true;letter.add(mesh);
+  const mesh=new T3.Mesh(gg,waxFlake);mesh.position.copy(cen);mesh.castShadow=!PHONE;letter.add(mesh);
   const tilt=new T3.Vector3(Math.random()-.5,Math.random()-.5,0).normalize();
   const f={dl:DL,ntri:tris.length,mesh,vmap:Int32Array.from(VM),voff:Float32Array.from(OFF),vfix:Uint8Array.from(FIX),loose:0,c:cen.clone(),n:avgN.clone(),state:-1,anim:0,tilt,detachAt:0,v:new T3.Vector3(),w:new T3.Vector3(),landed:false,ticked:false,restY:.02+WX*.5,flat:false,goal:null,pull:null,pryA:0};
   flakes.push(f);return f;
@@ -1591,7 +1618,7 @@ function burst(p,n,speed,mat){
     const v=nL.clone().applyQuaternion(letter.quaternion).multiplyScalar(speed*(.6+Math.random()*.8));v.x+=(Math.random()-.5)*speed*1.4;v.y+=(Math.random()*.9+.1)*speed;
     flakes.push({mesh:m,vmap:null,loose:0,c:m.position.clone(),n:new T3.Vector3(0,0,1),state:2,anim:1,tilt:null,detachAt:0,v,w:new T3.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(18),landed:false,ticked:false,restY:.012,flat:false,goal:null,crumb:true});}
   // keep the table from filling up forever
-  const crumbs=flakes.filter(f=>f.crumb&&!f.vanish);if(crumbs.length>320){const now2=performance.now();for(const f of crumbs.slice(0,Math.min(6,crumbs.length-320)))f.vanish=now2;}
+  const crumbs=flakes.filter(f=>f.crumb&&!f.vanish);if(crumbs.length>320){const now2=performance.now();for(const f of crumbs.slice(0,Math.min(6,crumbs.length-320))){unbake(f);f.vanish=now2;}}
 }
 
 /* ---------- salted duck egg: tear it open, squeeze, and a runny yolk flows over the egg as one glossy film ----------
@@ -2011,7 +2038,7 @@ function stepVac(dt){
     else if(fp.vacT){fp.vacT=Math.max(0,fp.vacT-dt*2);m.position.x=fp.x;}}
   for(const f of flakes){if(f.state!==2||f.dead)continue;if(f.spat&&now-f.spat<1400)continue;
     const m=f.mesh;m.getWorldPosition(vTmp);const p=vTmp.clone().project(camera),sx=ox+(p.x+1)/2*cr.width,sy=oy+(1-p.y)/2*cr.height,dd=Math.hypot(sx-vac.x,sy-vac.y);
-    if(!f.suck){if(dd<R){f.suck={t:0,dist:vTmp.distanceTo(camPos)};f.flat=true;}else continue;}
+    if(!f.suck){if(dd<R){unbake(f);f.suck={t:0,dist:vTmp.distanceTo(camPos)};f.flat=true;}else continue;}
     sucking++;f.suck.t+=dt;const t=f.suck.t;
     const goal=pivot.worldToLocal(vRay.ray.at(f.suck.dist*(1-.12*Math.min(1,t*2)),new T3.Vector3()));
     m.position.lerp(goal,Math.min(1,dt*(5+t*30)));m.scale.multiplyScalar(1-dt*(1.5+t*5));m.rotation.x+=dt*14;m.rotation.z+=dt*9;
@@ -2049,7 +2076,7 @@ function stepBall(dt){
     const on=[0,0];alive.forEach((al,sd)=>{if(al)for(let t=0;t<al.length;t++)on[sd]+=al[t];});
     for(const f of flakes)if(f.state===1&&f.vmap)on[f.c.z>=0?0:1]+=f.vmap.length/3;
     const T0=TRI.length||1;st.waxFrac=Math.min(1,.85*on[0]/T0+.15*on[1]/T0);st.ballR=Math.cbrt(3*Math.max(V,.05)/(4*Math.PI))*1.3;
-    ball=null;st.ball=true;st.ballSeed=Math.random()*10;const keep=flakes.filter(f=>f.state===2);flakes=flakes.filter(f=>f.state!==2);build();
+    ball=null;st.ball=true;st.ballSeed=Math.random()*10;const keep=flakes.filter(f=>f.state===2);keep.forEach(unbake);flakes=flakes.filter(f=>f.state!==2);build();
     // wax bits get mixed into the clay: crack the whole coat, keep a few pieces stuck in
     quiet=true;for(const side of [0,1])for(let x=-1.8;x<=1.8;x+=.45)for(let y=-1.8;y<=1.8;y+=.45)crackAt(new T3.Vector3(x+(Math.random()-.5)*.2,y+(Math.random()-.5)*.2,side?-1:1),side,.5,false);quiet=false;
     pending=[];for(const f of flakes){if(Math.random()<Math.min(.5,st.waxFrac*.45)){f.state=1;f.anim=1;f.loose=.4;}else{letter.remove(f.mesh);f.mesh.geometry.dispose();f.dead=true;}}
@@ -2091,7 +2118,7 @@ let ftAvg=.016,prT=0,shFrame=0;
 function frame(now){
   if(browsing){lastT=now;requestAnimationFrame(frame);return;}
   const rawDt=(now-lastT)/1000,dt=Math.min(.05,rawDt);lastT=now;const fk=k=>1-Math.pow(1-k,dt*60);
-  if(rawDt>0&&rawDt<.5){ftAvg+=(rawDt-ftAvg)*.05;if(now-prT>1200&&ftAvg>.022&&PR>1){PR=Math.max(1,PR-.125);renderer.setPixelRatio(PR);resize(true);prT=now;ftAvg=.016;}}const dtP=slow>0?dt*.3:dt;slow-=dt;
+  if(rawDt>0&&rawDt<.5){ftAvg+=(rawDt-ftAvg)*.05;if(now-prT>2500&&ftAvg>.034&&PR>1.5){PR=Math.max(1.5,PR-.25);renderer.setPixelRatio(PR);resize(true);prT=now;ftAvg=.016;}}const dtP=slow>0?dt*.3:dt;slow-=dt;
   for(let i=pending.length-1;i>=0;i--){const p=pending[i];if(now<p.at)continue;pending.splice(i,1);
     const f=p.f;f.state=1;f.anim=0;SND.flake(1-p.ri*.08);
     if(Math.random()<(p.ri>=2?.2:.1))f.detachAt=now+30+Math.random()*140;}
@@ -2141,16 +2168,14 @@ function frame(now){
   if(cgeo&&letter){if(st.surprise==='beads')stepBeads(dt);else stepSlip(dt,now);}
   // keep the table from piling up forever: oldest fallen pieces quietly go away
   // only a couple at a time, and they sink and shrink away rather than blinking out
-  if(now-(window._trimT||0)>600){window._trimT=now;const fallen=flakes.filter(f=>f.state===2&&!f.crumb&&f.flat&&!f.vanish);if(fallen.length>450)for(const f of fallen.slice(0,2))f.vanish=now;}
+  if(now-(window._trimT||0)>600){window._trimT=now;const fallen=flakes.filter(f=>f.state===2&&!f.crumb&&f.flat&&!f.vanish);if(fallen.length>450)for(const f of fallen.slice(0,2)){unbake(f);f.vanish=now;}}
   {let gone=false;for(const f of flakes){if(!f.vanish)continue;const k=Math.min(1,(now-f.vanish)/1400);f.mesh.scale.setScalar(Math.max(.001,1-k));f.mesh.position.y-=.0006;
     if(k>=1){pivot.remove(f.mesh);f.mesh.geometry.dispose();f.dead=true;gone=true;}}if(gone)flakes=flakes.filter(f=>!f.dead);}
   idle+=dt;if(!userTurned)turn=Math.sin(idle*.35)*.16;pivot.rotation.y=turn;
   stepFx(dtP);stepOrnaments(dtP);stepHeat(dtP);if(pressing||rotating||flat.active)lastAct=performance.now();checkFlatHint(performance.now());stepVac(dtP);stepYolk(dtP,now);stepCam(now);stepFloorPapers(dt);
   if(!camBase)camBase=camera.position.clone();
   if(shake>0){shake-=dt;const k=Math.max(0,shake)/.2*.035;camera.position.set(camBase.x+(Math.random()-.5)*k,camBase.y+(Math.random()-.5)*k,camBase.z);}else camera.position.copy(camBase);
-  // phones: shadows are redrawn every other frame (nobody can see the difference, the phone can)
-  if(PHONE){renderer.shadowMap.autoUpdate=false;if((shFrame=(shFrame+1)%2)===0)renderer.shadowMap.needsUpdate=true;}
-  renderer.render(scene,camera);requestAnimationFrame(frame);
+  fbStep();renderer.render(scene,camera);requestAnimationFrame(frame);
 }
 
 /* is there still wax (whole or cracked-but-stuck) over this spot of clay? */
@@ -2396,7 +2421,7 @@ function sweep(cx,cy){
   const p=pivot.worldToLocal(w);const hv=lastSweep?p.clone().sub(lastSweep):new T3.Vector3();lastSweep=p.clone();
   const spd=Math.min(hv.length(),.3);if(spd<.004)return;let moved=0;
   for(const f of flakes){if(f.state!==2||!(f.landed||f.flat))continue;
-    const dx=f.mesh.position.x-p.x,dz=f.mesh.position.z-p.z,d=Math.hypot(dx,dz);if(d>.32)continue;
+    const dx=f.mesh.position.x-p.x,dz=f.mesh.position.z-p.z,d=Math.hypot(dx,dz);if(d>.32)continue;unbake(f);
     const k=(1-d/.32);f.v.set(dx/(d||1)*k*1.2+hv.x*14,.35+Math.random()*.5*k+spd*3,dz/(d||1)*k*1.2+hv.z*14);
     f.w.set(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(4+spd*40);
     f.landed=false;f.flat=false;f.ticked=false;f.swept=true;f.restY=f.crumb?.012:.02;moved++;}
