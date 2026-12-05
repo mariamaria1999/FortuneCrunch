@@ -1747,9 +1747,14 @@ const ART_URL='https://fortunecrunch.vercel.app/',B62='0123456789abcdefghijklmno
 function pack(str){const by=new TextEncoder().encode(str);let n=1n;for(const b of by)n=n*256n+BigInt(b);let o='';while(n>0n){o=B62[Number(n%62n)]+o;n/=62n;}return o;}
 function unpack(o){let n=0n;for(const ch of o){const v=B62.indexOf(ch);if(v<0)throw new Error('bad');n=n*62n+BigInt(v);}const by=[];while(n>1n){by.unshift(Number(n%256n));n/=256n;}return new TextDecoder().decode(new Uint8Array(by));}
 function shareBase(){const h=location.hostname;if(/^https?:$/.test(location.protocol)&&h&&h!=='localhost'&&!/claude|anthropic|usercontent/.test(h))return location.origin+location.pathname;return ART_URL;}
+// three or more words always fill all three pearls: cut after punctuation where possible, keep the parts even
+function split3(w){const L=w.map(x=>x.length+1),tot=L.reduce((x,y)=>x+y,0),pun=i=>/[.,!?:;]$/.test(w[i-1])?-12:0;let best=null;
+  for(let i=1;i<w.length-1;i++)for(let j=i+1;j<w.length;j++){const p1=L.slice(0,i).reduce((x,y)=>x+y,0),p2=L.slice(i,j).reduce((x,y)=>x+y,0),p3=tot-p1-p2,
+    c=Math.max(p1,p2,p3)-Math.min(p1,p2,p3)+pun(i)+pun(j);if(!best||c<best.c)best={c,i,j};}
+  return [w.slice(0,best.i).join(' '),w.slice(best.i,best.j).join(' '),w.slice(best.j).join(' ')];}
 function parseGift(){const h=location.hash;if(!h.startsWith('#g-'))return false;
   try{let [m,l,a,b,c,from]=unpack(h.slice(3)).split('|');const item=MENU.find(x=>x.id===m)||MENU[+m]||MENU[0];if(!a)return false;
-    if(!b&&!c){const w=a.split(' ').filter(Boolean);if(w.length===1)[a,b,c]=['…','…',w[0]];else if(w.length===2)[a,b,c]=['…',w[0],w[1]];else{const n=Math.ceil(w.length/3);[a,b,c]=[w.slice(0,n).join(' '),w.slice(n,2*n).join(' '),w.slice(2*n).join(' ')];if(!c){c=b;b=a;a='…';}}}
+    if(!b&&!c){const w=a.split(' ').filter(Boolean);if(w.length===1)[a,b,c]=['…','…',w[0]];else if(w.length===2)[a,b,c]=['…',w[0],w[1]];else[a,b,c]=split3(w);}
     useItem(item);st.layers=[1,3,5,10,50].includes(+l)?+l:item.layers;st.gift={parts:[a,b,c],from:(from||'').trim(),used:false};st.giftCode=h.slice(1);renderLayers();return true;}catch(e){return false;}}
 const TPL=[['Thank you',["You showed up when it mattered. Thank you."]],
  ['Birthday',["The world got better the day you were born."]],
