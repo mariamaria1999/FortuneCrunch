@@ -1754,7 +1754,7 @@ function split3(w){const L=w.map(x=>x.length+1),tot=L.reduce((x,y)=>x+y,0),pun=i
   return [w.slice(0,best.i).join(' '),w.slice(best.i,best.j).join(' '),w.slice(best.j).join(' ')];}
 function parseGift(){const h=location.hash;if(!h.startsWith('#g-'))return false;
   try{let [m,l,a,b,c,from]=unpack(h.slice(3)).split('|');const item=MENU.find(x=>x.id===m)||MENU[+m]||MENU[0];if(!a)return false;
-    if(!b&&!c){const w=a.split(' ').filter(Boolean);if(w.length===1)[a,b,c]=['…','…',w[0]];else if(w.length===2)[a,b,c]=['…',w[0],w[1]];else[a,b,c]=split3(w);}
+    if(!b&&!c){const w=a.split(' ').filter(Boolean);/* very short notes: little emojis from this squishy's own set fill the empty pearls */const E=[...new Set((GIFTMSGS[item.id]||GIFTMSGS._).map(x=>x[0]))];if(w.length===1)[a,b,c]=[E[0],w[0],E[1]||E[0]];else if(w.length===2)[a,b,c]=[w[0],w[1],E[0]];else[a,b,c]=split3(w);}
     useItem(item);st.layers=[1,3,5,10,50].includes(+l)?+l:item.layers;st.gift={parts:[a,b,c],from:(from||'').trim(),used:false};st.giftCode=h.slice(1);renderLayers();return true;}catch(e){return false;}}
 const TPL=[['Thank you',["You showed up when it mattered. Thank you."]],
  ['Birthday',["The world got better the day you were born."]],
