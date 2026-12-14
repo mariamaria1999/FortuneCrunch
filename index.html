@@ -1513,7 +1513,7 @@ function moveFlat(cy){
   const pos=cgeo.getAttribute('position').array,S0=flat.snap;
   for(let i=0;i<KV*2;i++){pos[i*3]=flat.cx+(S0[i*3]-flat.cx)*rs;pos[i*3+1]=flat.minY+(S0[i*3+1]-flat.minY)*rh;pos[i*3+2]=S0[i*3+2]*rz;}
   flat.f=f;syncWax();if(f>=.5)flatClearWax();{const a=$('#flatArrow');if(a&&!a.hidden){a.classList.add('dragging');if(f>.6&&!a.classList.contains('last')){a.classList.add('last');$('#hint').textContent='Almost… all the way down';$('#hint').style.opacity=1;}}}
-  PRESS_SND.set(.75+Math.min(.25,(f-flat.f0)*.5));clearTimeout(flat.sndT);flat.sndT=setTimeout(()=>PRESS_SND.release(),120);if(f-flat.lastSnd>.018){flat.lastSnd=f;SND.perlite(.9+Math.random()*.4);if(Math.random()<.5)SND.snow(.6);if(Math.random()<.15)SND.creak();}
+  PRESS_SND.set(.75+Math.min(.25,(f-flat.f0)*.5));clearTimeout(flat.sndT);flat.sndT=setTimeout(()=>PRESS_SND.release(),120);if(f-flat.lastSnd>.018){flat.lastSnd=f;/* slime gets its own gooey pull, everything else the perlite crunch */if(matKind()==='slime'){const r=Math.random();if(r<.45)SLIME.stretch(.8+Math.random()*.4);else if(r<.8)SLIME.squelch(.7+Math.random()*.4);else SLIME.bubble(.7);}else{SND.perlite(.9+Math.random()*.4);if(Math.random()<.5)SND.snow(.6);if(Math.random()<.15)SND.creak();}}
   if(f>=.97&&!flat.done){flat.done=true;flat.active=false;flatArrow(false);shake=.25;SND.squish(1.4);setTimeout(()=>SND.squish(.8),120);
     for(const fl of flakes)if(fl.state===1&&Math.random()<.5)fl.detachAt=performance.now()+Math.random()*400;
     $('#hint').style.opacity=0;$('#slipwrap').hidden=true;scrollBtn.hidden=true;$('#msg').hidden=true;vacOff(true);clearFloorPapers();for(const b of (secret?secret.beads:[]))if(b.mesh.parent)b.mesh.parent.remove(b.mesh);
