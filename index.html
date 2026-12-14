@@ -570,11 +570,11 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webk
 @media (max-width:760px){.afterrow .gpill{padding:8px 11px;gap:5px}.afterrow{gap:6px;top:auto;bottom:14px;left:58px;right:58px;transform:none;justify-content:center;animation-name:mininb}}
 @keyframes mininb{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
 canvas{touch-action:none}
-.tplgrid button.ownbtn{background:#fdecf2!important;border:1.5px dashed #e7a3bd!important}
-.tplgrid button.fortbtn{background:#fbf2dc!important;border:1.5px solid #e6cd8e!important}
-.tplgrid button.ownbtn[aria-pressed="true"]{border:1.5px solid #c9628a!important}
-.tplgrid button.fortbtn[aria-pressed="true"]{border-color:#b8913a!important}
-.tplgrid button.ownbtn,.tplgrid button.fortbtn{color:#1d2133!important;box-shadow:0 3px 8px rgba(0,0,0,.12)!important}
+/* "what goes inside" tabs reuse the page tabs; the fortune card matches the note cards */
+.nmode{margin:12px 0 4px;justify-content:space-between}.nmode button{flex:1;border:0;background:none;font:inherit;font-weight:500;font-size:14px;color:var(--muted);padding:8px 6px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.nmode button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.fortcard{border:1px solid var(--line);border-radius:18px;padding:26px 22px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.fortcard span{font-size:34px}.fortcard p{margin:0;font-size:17px;font-weight:500;color:var(--ink)}.fortcard small{font-size:14px;color:var(--muted);line-height:1.4}
 @media (max-width:760px){#sLayers [data-l="50"]{display:none}
   .waxrow{flex-wrap:nowrap;justify-content:space-between;gap:8px}.wtitle{white-space:nowrap;font-size:13px}
   .waxrow .sseg{flex-wrap:nowrap;gap:6px}.waxrow .sseg button{min-width:44px;height:40px;padding:0 8px}}
@@ -677,8 +677,10 @@ canvas{touch-action:none}
         <div class="waxrow"><span class="wtitle">Wax layers</span><div class="sseg" id="sLayers" role="group" aria-label="Wax layers"></div></div>
         <button class="btn primary snext" id="sNext1">Next</button></div>
       <div class="sview" id="sv2" hidden>
-        <p class="tplhead">Pick a note</p>
+        <p class="tplhead">What goes inside?</p>
+        <div class="tabs nmode" id="nMode" role="tablist" aria-label="What goes inside"><button type="button" data-m="note" aria-selected="true">Pick a note</button><button type="button" data-m="fortune" aria-selected="false">Random fortune</button><button type="button" data-m="own" aria-selected="false">Write my own</button></div>
         <div class="tplgrid" id="sTpl"></div>
+        <div class="fortcard" id="fortCard" hidden><span aria-hidden="true">🔮</span><p>They'll draw a random fortune when they open it.</p><small id="fortEg"></small></div>
         <div class="ownnote" id="ownNote" hidden><input id="sMsg" maxlength="60" placeholder="Write a short note" autocomplete="off" aria-label="Your note"><span class="mcount" id="sCount">0/60</span></div>
         <p class="serr" id="sErr" hidden>Write a note first.</p>
         <button class="btn primary snext" id="sNext2">Next</button></div>
@@ -1772,6 +1774,13 @@ const TPL=[['Thank you',["You showed up when it mattered. Thank you."]],
 let sendSel=0,sendLayers=1,sendStep=1,sendNote=null,sendFrom=null;
 // a gift can also carry no note at all: the friend gets a random fortune, drawn when they open it
 const FORT='~f';
+// three ways to fill it, one tab each: a ready-made note, a random fortune, or their own words
+let noteMode='note',tplPick=null;
+function setNoteMode(m){noteMode=m;$('#nMode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));$('#sErr').hidden=true;
+  $('#sTpl').hidden=m!=='note';$('#fortCard').hidden=m!=='fortune';$('#ownNote').hidden=m!=='own';
+  if(m==='note')sendNote=tplPick;else if(m==='fortune'){sendNote=FORT;$('#fortEg').textContent='Like: \u201c'+SECRETS[Math.floor(Math.random()*SECRETS.length)].join(' ')+'\u201d';}
+  else{sendNote=null;setTimeout(()=>$('#sMsg').focus(),30);}}
+
 const ANON=[['🕵️','a mysterious friend'],['👻','a friendly ghost'],['🦝','a very polite raccoon'],['🔮','your future self']];
 function noteNow(){return sendNote||$('#sMsg').value.replace(/\|/g,'/').replace(/\s+/g,' ').trim();}
 function fromNow(){return sendFrom!==null?sendFrom:$('#pFrom').value.replace(/\|/g,'/').trim();}
@@ -1811,16 +1820,15 @@ function renderSend(){
     $('#sLayers').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.classList.contains('locked')){b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');toast('More layers coming soon',0);return;}layerSound(sendLayers);});}
   if(sendStep===2&&$('#sTpl').dataset.for!==m.id){$('#sTpl').dataset.for=m.id;const L=GIFTMSGS[m.id]||GIFTMSGS._;
     $('#sTpl').innerHTML=L.map(([e,t],i)=>`<button type="button" data-t="${i}" aria-pressed="false"><span aria-hidden="true">${e}</span><em>${t}</em></button>`).join('')
-      +`<button type="button" class="fortbtn" data-t="fortune" aria-pressed="false"><span aria-hidden="true">🔮</span><em>A random fortune</em></button>`
-      +`<button type="button" class="ownbtn" data-t="own" aria-pressed="false"><span aria-hidden="true">✏️</span><em>Write my own</em></button>`;
-    const pickBtn=b=>{$('#sTpl').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#sErr').hidden=true;
-      if(b.dataset.t==='own'){sendNote=null;$('#ownNote').hidden=false;setTimeout(()=>$('#sMsg').focus(),30);}else if(b.dataset.t==='fortune'){sendNote=FORT;$('#ownNote').hidden=true;}else{sendNote=L[+b.dataset.t][1];$('#ownNote').hidden=true;}};
+;
+    const pickBtn=b=>{$('#sTpl').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#sErr').hidden=true;tplPick=L[+b.dataset.t][1];sendNote=tplPick;};
     $('#sTpl').querySelectorAll('button').forEach(b=>b.onclick=()=>pickBtn(b));
-    if(sendNote===FORT)pickBtn($('#sTpl').querySelector('.fortbtn'));else if(sendNote&&L.some(x=>x[1]===sendNote))pickBtn([...$('#sTpl').querySelectorAll('button')].find(x=>x.querySelector('em').textContent===sendNote));
-    else if($('#sMsg').value.trim())pickBtn($('#sTpl').querySelector('.ownbtn'));else pickBtn($('#sTpl').querySelector('button'));}
+    pickBtn(tplPick&&L.some(x=>x[1]===tplPick)?[...$('#sTpl').querySelectorAll('button')].find(x=>x.querySelector('em').textContent===tplPick):$('#sTpl').querySelector('button'));
+    setNoteMode(noteMode);}
   if(sendStep===3)renderFrom();
   if(sendStep===4){$('#sFinImg').src=m.img||'';}}
 $('#sBack').onclick=()=>goStep(Math.max(1,sendStep-1));
+$('#nMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{setNoteMode(b.dataset.m);});
 window.__sendReset=()=>{sendStep=1;if(!$('#cStrip').dataset.init){$('#cStrip').dataset.init=1;sendSel=sord()[0];sendLayers=MENU[sendSel].layers;}if(location.hash==='#send')renderSend();};
 $('#topShare').onclick=async()=>{const url=shareBase();try{if(navigator.share){await navigator.share({title:'Fortune Scrunch',text:'Crack open a scrunchy and find your fortune',url});return;}}catch(e){if(e&&e.name==='AbortError')return;}
   const done=()=>toast('Link copied',0);try{navigator.clipboard.writeText(url).then(done,()=>{fallbackCopy(url);done();});}catch(e){fallbackCopy(url);done();}};
