@@ -1,9 +1,9 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style><title>Fortune Scrunch</title><meta name="description" content="Crack open a wax-coated squishy, find three hidden pearls and read your fortune. Or send one to a friend."><meta property="og:title" content="Fortune Scrunch"><meta property="og:description" content="Crack open a squishy, find the pearls, read your fortune. Or send one to a friend."><meta property="og:type" content="website"><meta property="og:url" content="https://fortunecrunch.vercel.app/"><meta property="og:image" content="https://fortunecrunch.vercel.app/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://fortunecrunch.vercel.app/og.png"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style><title>Fortune Scrunch</title><meta name="description" content="Crack open a wax-coated scrunchy, find three hidden pearls and read your fortune. Or send one to a friend."><meta property="og:title" content="Fortune Scrunch"><meta property="og:description" content="Crack open a scrunchy, find the pearls, read your fortune. Or send one to a friend."><meta property="og:type" content="website"><meta property="og:url" content="https://fortunecrunch.vercel.app/"><meta property="og:image" content="https://fortunecrunch.vercel.app/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://fortunecrunch.vercel.app/og.png"></head><body>
 <title>Fortune Scrunch</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Crack open a wax-coated squishy, find three hidden pearls and read your fortune. Or send one to a friend.">
+<meta name="description" content="Crack open a wax-coated scrunchy, find three hidden pearls and read your fortune. Or send one to a friend.">
 <meta property="og:title" content="Fortune Scrunch">
-<meta property="og:description" content="Crack open a squishy, find the pearls, read your fortune. Or send one to a friend.">
+<meta property="og:description" content="Crack open a scrunchy, find the pearls, read your fortune. Or send one to a friend.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Josefin+Sans:wght@700&family=DM+Sans:wght@400;500;600&family=Courier+Prime:wght@400;700&display=swap">
 <style>
 /* Layout: control panel beside a big square "studio" where a 3D wax-coated letter stands facing you; stage on top on phones */
@@ -570,6 +570,11 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webk
 @media (max-width:760px){.afterrow .gpill{padding:8px 11px;gap:5px}.afterrow{gap:6px;top:auto;bottom:14px;left:58px;right:58px;transform:none;justify-content:center;animation-name:mininb}}
 @keyframes mininb{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
 canvas{touch-action:none}
+.tplgrid button.ownbtn{background:#fdecf2!important;border:1.5px dashed #e7a3bd!important}
+.tplgrid button.fortbtn{background:#fbf2dc!important;border:1.5px solid #e6cd8e!important}
+.tplgrid button.ownbtn[aria-pressed="true"]{border:1.5px solid #c9628a!important}
+.tplgrid button.fortbtn[aria-pressed="true"]{border-color:#b8913a!important}
+.tplgrid button.ownbtn,.tplgrid button.fortbtn{color:#1d2133!important;box-shadow:0 3px 8px rgba(0,0,0,.12)!important}
 @media (max-width:760px){#sLayers [data-l="50"]{display:none}
   .waxrow{flex-wrap:nowrap;justify-content:space-between;gap:8px}.wtitle{white-space:nowrap;font-size:13px}
   .waxrow .sseg{flex-wrap:nowrap;gap:6px}.waxrow .sseg button{min-width:44px;height:40px;padding:0 8px}}
@@ -664,7 +669,7 @@ canvas{touch-action:none}
   </div>
 
   <section class="browse" id="sendPage" hidden aria-labelledby="sTitle">
-    <div class="shead"><button class="sback" id="sBack" aria-label="Back" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="btitle stitle" id="sTitle">Send a squishy</h2><span class="sdots" id="sDots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+    <div class="shead"><button class="sback" id="sBack" aria-label="Back" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="btitle stitle" id="sTitle">Send a scrunchy</h2><span class="sdots" id="sDots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
     <div class="sendwin">
       <div class="sview" id="sv1">
         <div class="cstrip" id="cStrip" role="tablist" aria-label="Squishies"></div>
@@ -1249,12 +1254,13 @@ const SND={
   flake(v){if(!audio())return;const tf=tfac(),t=ac.currentTime;for(let i=0;i<3;i++)noise(t+Math.random()*.03,(.004+Math.random()*.01)*(1+tf*3),'bandpass',(1-tf)*(3000+Math.random()*4500)+tf*(500+Math.random()*1200),2.2-tf,(.03+Math.random()*.07)*v*(1+tf*1.5),(Math.random()-.5));},
   land(){if(!audio())return;const n=performance.now();if(n-(SND._ld||0)<35)return;SND._ld=n;noise(ac.currentTime,.012,'bandpass',2200+Math.random()*1500,1.4,.022,(Math.random()-.5));},
   // the pearl coming out: a wet, satisfying 'pop' like the squeeze videos — pressure, a tiny suck, then the pop
-  // pearl pops out: bright and crisp, no low thump - a quick snap, a rising "plip", a tiny sparkle
   pimple(){if(!audio())return;const t=ac.currentTime;
-    noise(t,.008,'highpass',2600,.8,.32,0);
-    const o=ac.createOscillator(),og=ac.createGain();o.type='sine';o.frequency.setValueAtTime(720,t+.004);o.frequency.exponentialRampToValueAtTime(1650,t+.045);
-    og.gain.setValueAtTime(.0001,t+.004);og.gain.exponentialRampToValueAtTime(.2,t+.01);og.gain.exponentialRampToValueAtTime(.0001,t+.1);o.connect(og).connect(master);o.start(t);o.stop(t+.12);
-    noise(t+.03,.005,'bandpass',6500,5,.09,.15);noise(t+.07,.004,'bandpass',8200,6,.05,-.15);},
+    const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=3.2;f.frequency.setValueAtTime(950,t);f.frequency.exponentialRampToValueAtTime(260,t+.07);
+    const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.09);
+    const src=ac.createBufferSource();src.buffer=nb;src.connect(f).connect(g).connect(master);src.start(t,Math.random()*.5);src.stop(t+.12);
+    const o=ac.createOscillator(),og=ac.createGain();o.type='sine';o.frequency.setValueAtTime(210,t);o.frequency.exponentialRampToValueAtTime(85,t+.08);
+    og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(.22,t+.006);og.gain.exponentialRampToValueAtTime(.0001,t+.11);o.connect(og).connect(master);o.start(t);o.stop(t+.14);
+    noise(t+.012,.006,'bandpass',3600,6,.12,0);noise(t+.05,.018,'bandpass',1400,4,.06,.1);},
   // pressure building over the pearl: small wet squeaks
   wetsqk(v=1){if(!audio())return;const t=ac.currentTime;for(let i=0;i<2;i++)noise(t+i*.03+Math.random()*.02,.005+Math.random()*.004,'bandpass',1500+Math.random()*1600,7,.07*v,(Math.random()-.5)*.4);},
   softpop(){if(!audio())return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(880,t+.07);
@@ -1465,7 +1471,7 @@ function fortuneOn(){return !!st.gift||(st.fortune!==false&&!usedToday());}
 function giftUI(){const g=!!st.gift;$('#fortBtn').setAttribute('aria-pressed',g?false:fortuneOn());$('#brand').classList.toggle('fortoff',g||!fortuneOn());}
 function setFortune(on){st.fortune=on;try{localStorage.setItem('scr_fortune',on?'1':'0');}catch(e){}$('#fortBtn').setAttribute('aria-pressed',on);giftUI();
   $('#msg').style.display=fortuneOn()?'':'none';if(!fortuneOn()){$('#slipwrap').hidden=true;}if(cgeo)placeBeads();}
-$('#fortBtn').onclick=()=>{if(st.gift){toast('This one carries a note, not a fortune',0);return;}if(usedToday()){toast('Next fortune in '+untilTomorrow(),0);return;}setFortune(!fortuneOn());toast(fortuneOn()?'Fortune mode on':'Just squishing',0);};
+$('#fortBtn').onclick=()=>{if(st.gift){toast(st.gift.fortune?'A friend sent you this fortune':'This one carries a note, not a fortune',0);return;}if(usedToday()){toast('Next fortune in '+untilTomorrow(),0);return;}setFortune(!fortuneOn());toast(fortuneOn()?'Fortune mode on':'Just squishing',0);};
 try{if(localStorage.getItem('scr_fortune')==='0')st.fortune=false;}catch(e){}
 function toMini(){const w=$('#slipwrap');w.classList.add('drop');setTimeout(()=>{w.hidden=true;w.classList.remove('drop');},650);floorSlip($('#slipText').textContent,st.gift?(st.gift.from||''):'',st.gift?'':$('#slipLucky').textContent);
   $('#afterRow').hidden=false;$('#giftCta').hidden=!st.gift;return;$('#sendLink').setAttribute('aria-label',st.gift?'Send one back':'Send one to a friend');$('#sendLink').title=st.gift?'Send one back':'Send one to a friend';w.classList.add('mini');}
@@ -1753,9 +1759,10 @@ function split3(w){const L=w.map(x=>x.length+1),tot=L.reduce((x,y)=>x+y,0),pun=i
     c=Math.max(p1,p2,p3)-Math.min(p1,p2,p3)+pun(i)+pun(j);if(!best||c<best.c)best={c,i,j};}
   return [w.slice(0,best.i).join(' '),w.slice(best.i,best.j).join(' '),w.slice(best.j).join(' ')];}
 function parseGift(){const h=location.hash;if(!h.startsWith('#g-'))return false;
-  try{let [m,l,a,b,c,from]=unpack(h.slice(3)).split('|');const item=MENU.find(x=>x.id===m)||MENU[+m]||MENU[0];if(!a)return false;
-    if(!b&&!c){const w=a.split(' ').filter(Boolean);/* very short notes: little emojis from this squishy's own set fill the empty pearls */const E=[...new Set((GIFTMSGS[item.id]||GIFTMSGS._).map(x=>x[0]))];if(w.length===1)[a,b,c]=[E[0],w[0],E[1]||E[0]];else if(w.length===2)[a,b,c]=[w[0],w[1],E[0]];else[a,b,c]=split3(w);}
-    useItem(item);st.layers=[1,3,5,10,50].includes(+l)?+l:item.layers;st.gift={parts:[a,b,c],from:(from||'').trim(),used:false};st.giftCode=h.slice(1);renderLayers();return true;}catch(e){return false;}}
+  try{let [m,l,a,b,c,from]=unpack(h.slice(3)).split('|');const item=MENU.find(x=>x.id===m)||MENU[+m]||MENU[0];if(!a)return false;const isFort=a==='~f';
+    if(isFort)[a,b,c]=drawFortune();
+    else if(!b&&!c){const w=a.split(' ').filter(Boolean);/* very short notes: little emojis from this squishy's own set fill the empty pearls */const E=[...new Set((GIFTMSGS[item.id]||GIFTMSGS._).map(x=>x[0]))];if(w.length===1)[a,b,c]=[E[0],w[0],E[1]||E[0]];else if(w.length===2)[a,b,c]=[w[0],w[1],E[0]];else[a,b,c]=split3(w);}
+    useItem(item);st.layers=[1,3,5,10,50].includes(+l)?+l:item.layers;st.gift={parts:[a,b,c],from:(from||'').trim(),used:false,fortune:isFort};st.giftCode=h.slice(1);renderLayers();return true;}catch(e){return false;}}
 const TPL=[['Thank you',["You showed up when it mattered. Thank you."]],
  ['Birthday',["The world got better the day you were born."]],
  ['Sorry',["I was wrong, and I miss us. I'm sorry."]],
@@ -1763,6 +1770,8 @@ const TPL=[['Thank you',["You showed up when it mattered. Thank you."]],
  ['Good luck',["Whatever happens tomorrow, I'm cheering loudest."]],
  ['Inside joke',["You know it: the pigeon was innocent."]]];
 let sendSel=0,sendLayers=1,sendStep=1,sendNote=null,sendFrom=null;
+// a gift can also carry no note at all: the friend gets a random fortune, drawn when they open it
+const FORT='~f';
 const ANON=[['🕵️','a mysterious friend'],['👻','a friendly ghost'],['🦝','a very polite raccoon'],['🔮','your future self']];
 function noteNow(){return sendNote||$('#sMsg').value.replace(/\|/g,'/').replace(/\s+/g,' ').trim();}
 function fromNow(){return sendFrom!==null?sendFrom:$('#pFrom').value.replace(/\|/g,'/').trim();}
@@ -1802,17 +1811,18 @@ function renderSend(){
     $('#sLayers').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.classList.contains('locked')){b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');toast('More layers coming soon',0);return;}layerSound(sendLayers);});}
   if(sendStep===2&&$('#sTpl').dataset.for!==m.id){$('#sTpl').dataset.for=m.id;const L=GIFTMSGS[m.id]||GIFTMSGS._;
     $('#sTpl').innerHTML=L.map(([e,t],i)=>`<button type="button" data-t="${i}" aria-pressed="false"><span aria-hidden="true">${e}</span><em>${t}</em></button>`).join('')
+      +`<button type="button" class="fortbtn" data-t="fortune" aria-pressed="false"><span aria-hidden="true">🔮</span><em>A random fortune</em></button>`
       +`<button type="button" class="ownbtn" data-t="own" aria-pressed="false"><span aria-hidden="true">✏️</span><em>Write my own</em></button>`;
     const pickBtn=b=>{$('#sTpl').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#sErr').hidden=true;
-      if(b.dataset.t==='own'){sendNote=null;$('#ownNote').hidden=false;setTimeout(()=>$('#sMsg').focus(),30);}else{sendNote=L[+b.dataset.t][1];$('#ownNote').hidden=true;}};
+      if(b.dataset.t==='own'){sendNote=null;$('#ownNote').hidden=false;setTimeout(()=>$('#sMsg').focus(),30);}else if(b.dataset.t==='fortune'){sendNote=FORT;$('#ownNote').hidden=true;}else{sendNote=L[+b.dataset.t][1];$('#ownNote').hidden=true;}};
     $('#sTpl').querySelectorAll('button').forEach(b=>b.onclick=()=>pickBtn(b));
-    if(sendNote&&L.some(x=>x[1]===sendNote))pickBtn([...$('#sTpl').querySelectorAll('button')].find(x=>x.querySelector('em').textContent===sendNote));
+    if(sendNote===FORT)pickBtn($('#sTpl').querySelector('.fortbtn'));else if(sendNote&&L.some(x=>x[1]===sendNote))pickBtn([...$('#sTpl').querySelectorAll('button')].find(x=>x.querySelector('em').textContent===sendNote));
     else if($('#sMsg').value.trim())pickBtn($('#sTpl').querySelector('.ownbtn'));else pickBtn($('#sTpl').querySelector('button'));}
   if(sendStep===3)renderFrom();
   if(sendStep===4){$('#sFinImg').src=m.img||'';}}
 $('#sBack').onclick=()=>goStep(Math.max(1,sendStep-1));
 window.__sendReset=()=>{sendStep=1;if(!$('#cStrip').dataset.init){$('#cStrip').dataset.init=1;sendSel=sord()[0];sendLayers=MENU[sendSel].layers;}if(location.hash==='#send')renderSend();};
-$('#topShare').onclick=async()=>{const url=shareBase();try{if(navigator.share){await navigator.share({title:'Fortune Scrunch',text:'Crack open a squishy and find your fortune',url});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+$('#topShare').onclick=async()=>{const url=shareBase();try{if(navigator.share){await navigator.share({title:'Fortune Scrunch',text:'Crack open a scrunchy and find your fortune',url});return;}}catch(e){if(e&&e.name==='AbortError')return;}
   const done=()=>toast('Link copied',0);try{navigator.clipboard.writeText(url).then(done,()=>{fallbackCopy(url);done();});}catch(e){fallbackCopy(url);done();}};
 $('#topSend').onclick=()=>{const i=MENU.indexOf(st.pick);if(i>=0){sendSel=i;sendLayers=MENU[i].layers;}sendStep=1;};
 const cStep=d=>{const o=sord(),p=o.indexOf(sendSel);sendSel=o[(p+d+o.length)%o.length];sendLayers=MENU[sendSel].layers;renderSend();const pic=$('#cPic'),it=MENU[sendSel];unpopPic(pic);pic.classList.toggle('slimy',it.mat==='slime');clearTimeout(pic._t);requestAnimationFrame(()=>{popPic(pic,it,!!it.img2&&it.mat!=='slime');pic._t=setTimeout(()=>{if(!pic.matches(':hover'))unpopPic(pic);},700);});};
@@ -1826,7 +1836,7 @@ $('#pFrom').addEventListener('input',()=>{$('#sErr3').hidden=true;});
 
 $('#sConfirm').onclick=()=>{const msg=noteNow();const from=fromNow();if(!from){$('#sErr3').hidden=false;$('#pFrom').focus();return;}if(sendFrom===null){try{localStorage.setItem('fs_from',from);}catch(e){}}
   const code='g-'+pack([MENU[sendSel].id,sendLayers,msg,'','',from].join('|')),url=shareBase()+'#'+code;
-  $('#sUrl').value=url;$('#sTry').href='#'+code;$('#sFinMsg').textContent=msg;$('#sFinFrom').textContent=from?'— '+from:'';
+  $('#sUrl').value=url;$('#sTry').href='#'+code;$('#sFinMsg').textContent=msg===FORT?'🔮 A fortune, picked at random when they open it.':msg;$('#sFinFrom').textContent=from?'— '+from:'';
   $('#sMail').href='mailto:?subject='+encodeURIComponent('A Fortune Scrunch for you')+'&body='+encodeURIComponent('Squeeze it open: '+url);
   $('#sCopy').classList.remove('done');goStep(4);};
 $('#sCopy').onclick=()=>{const t=$('#sUrl').value,done=()=>{$('#sCopy').classList.add('done');};
