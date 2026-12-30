@@ -23,7 +23,7 @@ h1 a{color:inherit;text-decoration:none}
 .again.on{visibility:visible}
 </style></head><body>
 <header><h1><a href="/">Fortune Crunch.</a></h1><a class="back" href="/">Squishies</a></header>
-<div class="stage" id="stage"><div class="hint" id="hint">Tap to break the cookie</div>
+<div class="stage" id="stage"><div class="hint" id="hint">Drag to break it open</div>
   <div class="slip" id="slip"><p id="fort"></p><div class="lucky" id="lucky"></div></div></div>
 <button class="again" id="again">Another cookie</button>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -41,9 +41,12 @@ const cv=document.createElement('canvas');cv.width=cv.height=512;{const g=cv.get
   for(let i=0;i<9000;i++){g.fillStyle=`rgba(${Math.random()<.5?'120,60,10':'255,235,190'},${Math.random()*.08})`;g.fillRect(Math.random()*512,Math.random()*512,2,2);}}
 const tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;
 const mat=new THREE.MeshStandardMaterial({map:tex,roughness:.6,side:THREE.DoubleSide});
-// a fortune cookie: a disc folded in half, then its crease bent so the corners meet
-const N=80,K=2.4,PHI=1.2;
-function place(x,y){const s=y>=0?1:-1,a=Math.abs(y),ang=x*K,r=1/K,cx=r*Math.sin(ang),cy=r*Math.cos(ang)-r,nx=Math.sin(ang),ny=Math.cos(ang),ph=PHI*(1-.25*x*x),rad=a*Math.cos(ph),side=a*Math.sin(ph)*(1+.25*(1-x*x));return [cx+nx*rad,cy+ny*rad,s*side];}
+// a fortune cookie: a disc folded in half, its crease pushed up in the middle so the two cheeks bulge and the corners droop into horns
+const N=80,B=.8,CL=.45,GAP=.22,DR=.4;
+function place(x,y){const sg=y>=0?1:-1,a=Math.abs(y),ym=Math.sqrt(Math.max(1e-4,1-x*x)),t=a/ym,ax=Math.abs(x),sx=Math.sign(x)||1;
+  const Y=a+CL*Math.pow(1-ax,1.5)*(1-t*.85)-DR*ax*ax*(1-t);
+  const Z=sg*GAP*Math.sin(Math.PI*Math.min(1,t*1.1))*(1-.5*ax)+sg*.03-ax*Math.sin(B)*(.9+.3*t);
+  return [sx*ax*Math.cos(B)*(1+.25*t),Y,Z];}
 function half(sgn){const pos=[],uv=[],idx=[],M=N/2;
   for(let j=0;j<=N;j++)for(let i=0;i<=M;i++){const u=sgn*(i/M),v=j/N*2-1,x=u,y=v*Math.sqrt(Math.max(0,1-u*u));pos.push(...place(x,y));uv.push((x+1)/2,(y+1)/2);}
   for(let j=0;j<N;j++)for(let i=0;i<M;i++){const a=j*(M+1)+i,b=a+1,c=a+M+1,d=c+1;if(sgn>0)idx.push(a,c,b,b,c,d);else idx.push(a,b,c,b,d,c);}
@@ -51,9 +54,9 @@ function half(sgn){const pos=[],uv=[],idx=[],M=N/2;
   const m=new THREE.Mesh(g,mat);m.castShadow=true;return m;}
 const cookie=new THREE.Group(),L=half(-1),Rt=half(1);cookie.add(L,Rt);sc.add(cookie);
 const crumbs=[];const crumbG=new THREE.DodecahedronGeometry(.035,0);
-let st='whole',t0=0,wob=0;
+let st='whole',t0=0,wob=0,bend=0,drag=null,lastTick=0;
 function reset(){st='whole';L.position.set(0,0,0);Rt.position.set(0,0,0);L.rotation.set(0,0,0);Rt.rotation.set(0,0,0);for(const c of crumbs)sc.remove(c.m);crumbs.length=0;
-  cookie.position.set(0,1.15,0);cookie.rotation.set(.3,1.57,0);cookie.scale.setScalar(.001);t0=performance.now();
+  cookie.position.set(0,.55,0);cookie.rotation.set(.12,0,0);cookie.scale.setScalar(.001);bend=0;t0=performance.now();
   $('#slip').classList.remove('on');$('#again').classList.remove('on');$('#hint').style.opacity=1;}
 // sound: a short dry crunch
 let ac=null;function crunch(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;
@@ -61,17 +64,25 @@ let ac=null;function crunch(){try{ac=ac||new (window.AudioContext||window.webkit
     const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=1500+Math.random()*2500;f.Q.value=.9;g.gain.value=.5;s.connect(f).connect(g).connect(ac.destination);s.start(t+k*.025+Math.random()*.02);}}catch(e){}}
 function breakIt(){if(st!=='whole')return;st='broken';t0=performance.now();crunch();try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
   $('#hint').style.opacity=0;
-  for(let i=0;i<14;i++){const m=new THREE.Mesh(crumbG,mat);m.castShadow=true;m.position.set((Math.random()-.5)*.2,1.15,(Math.random()-.5)*.2);m.scale.setScalar(.6+Math.random());sc.add(m);crumbs.push({m,v:new THREE.Vector3((Math.random()-.5)*2.2,1+Math.random()*1.5,(Math.random()-.5)*2.2)});}
+  for(let i=0;i<16;i++){const m=new THREE.Mesh(crumbG,mat);m.castShadow=true;m.position.set((Math.random()-.5)*.25,.9,(Math.random()-.5)*.2);m.scale.setScalar(.6+Math.random());sc.add(m);crumbs.push({m,v:new THREE.Vector3((Math.random()-.5)*2.2,1+Math.random()*1.5,(Math.random()-.5)*2.2)});}
   $('#fort').textContent=FORTUNES[Math.floor(Math.random()*FORTUNES.length)];
   const n=new Set();while(n.size<6)n.add(1+Math.floor(Math.random()*49));$('#lucky').textContent='LUCKY NUMBERS  '+[...n].join('  ');
   setTimeout(()=>{$('#slip').classList.add('on');},450);setTimeout(()=>$('#again').classList.add('on'),1100);}
-stage.addEventListener('pointerdown',breakIt);$('#again').addEventListener('click',reset);
-function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?44:32;cam.updateProjectionMatrix();cam.position.set(0,2.2,w<h?5.6:6.2);cam.lookAt(0,.75,0);}
+// pull it apart: press, then drag sideways; let go early and it springs back
+function creak(v){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,len=.025,b=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,4);
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=2500+Math.random()*2000;f.Q.value=1.2;g.gain.value=.12*v;s.connect(f).connect(g).connect(ac.destination);s.start(t);}catch(e){}}
+stage.addEventListener('pointerdown',e=>{if(st!=='whole')return;drag={x:e.clientX,y:e.clientY};stage.setPointerCapture(e.pointerId);try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(_){}});
+stage.addEventListener('pointermove',e=>{if(!drag||st!=='whole')return;const w=stage.clientWidth,p=Math.min(1.05,Math.hypot(e.clientX-drag.x,(e.clientY-drag.y)*.6)/(w*.28));
+  if(p>bend+.08&&performance.now()-lastTick>60){creak(.6+p);lastTick=performance.now();try{navigator.vibrate&&navigator.vibrate(4)}catch(_){}}
+  bend=p;$('#hint').style.opacity=0;if(p>=1){drag=null;breakIt();}});
+const endDrag=()=>{drag=null;if(st==='whole'&&bend>0)$('#hint').style.opacity=1;};stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercancel',endDrag);$('#again').addEventListener('click',reset);
+function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?44:32;cam.updateProjectionMatrix();cam.position.set(0,2.4,w<h?6.4:6.6);cam.lookAt(0,.75,0);}
 addEventListener('resize',size);size();reset();
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const k=(now-t0)/1000;
-  if(st==='whole'){const e=Math.min(1,k/.6);cookie.scale.setScalar(.001+(1-Math.pow(1-e,3))*1.0);cookie.position.y=1.15+Math.sin(now/900)*.04;cookie.rotation.y=1.57+Math.sin(now/1600)*.25;}
-  else{const e=Math.min(1,k/.5),o=1-Math.pow(1-e,3);L.position.x=-.35*o;Rt.position.x=.35*o;L.rotation.z=.55*o;Rt.rotation.z=-.55*o;L.position.y=Rt.position.y=-.15*o;
+  if(st==='whole'){const e=Math.min(1,k/.6);cookie.scale.setScalar(.001+(1-Math.pow(1-e,3))*1.35);cookie.position.y=.55+Math.sin(now/900)*.03;if(!drag){cookie.rotation.y=Math.sin(now/1600)*.22;bend+=(0-bend)*Math.min(1,dt*10);}
+    L.rotation.y=-bend*.35;Rt.rotation.y=bend*.35;L.rotation.z=bend*.12;Rt.rotation.z=-bend*.12;L.position.x=-bend*.04;Rt.position.x=bend*.04;}
+  else{const e=Math.min(1,k/.5),o=1-Math.pow(1-e,3);L.position.x=-.04-.4*o;Rt.position.x=.04+.4*o;L.rotation.y=-.35-.4*o;Rt.rotation.y=.35+.4*o;L.rotation.z=.12+.5*o;Rt.rotation.z=-.12-.5*o;L.position.y=Rt.position.y=-.2*o;
     for(const c of crumbs){c.v.y-=6*dt;c.m.position.addScaledVector(c.v,dt);if(c.m.position.y<.03){c.m.position.y=.03;c.v.multiplyScalar(.4);c.v.y=Math.abs(c.v.y)*.3;}c.m.rotation.x+=dt*4;}}
   R.render(sc,cam);requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
