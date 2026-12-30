@@ -308,6 +308,16 @@ button:focus-visible,.upload:focus-within,input:focus-visible,canvas:focus-visib
 @keyframes paperfall{0%{opacity:0;transform:translateY(-140px) rotate(8deg)}60%{opacity:1}100%{opacity:1;transform:translateY(0) rotate(-2deg)}}
 .endfort{margin:0;font-family:var(--body);font-size:clamp(15px,2.2vw,17px);letter-spacing:.02em;line-height:1.55;text-wrap:balance}
 .endlucky{margin:8px 0 0;font-family:var(--body);font-size:12px;letter-spacing:.06em;color:#55524c}
+/* fortune off: the end card offers the next squishy instead of a slip */
+.endpick{display:flex;flex-direction:column;align-items:center;gap:14px}.endpick[hidden]{display:none}
+.endpick h3{margin:0;font-family:'Josefin Sans',var(--display),sans-serif;font-size:26px;font-weight:700;color:#1d2133}
+.endpicks{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:min(320px,76vw)}
+.endpicks button{border:0;border-radius:18px;background:rgba(255,255,255,.78);padding:8px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font:inherit;font-size:14px;font-weight:500;color:#1d2133;box-shadow:0 6px 16px rgba(0,0,0,.08);transition:transform .15s}
+.endpicks button:active{transform:scale(.96)}
+.endpicks img,.endpicks .ph{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+.endpicks button{overflow:hidden}.endpicks img{transform:scale(1.6)}
+.endrow{justify-content:center}
+.endpicks .ph{border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--c));transform:scale(.62)}
 @media (prefers-reduced-motion:reduce){.endwrap,.endpaper{animation:none}}
 .endtext{margin:0;font-family:var(--body);font-size:clamp(16px,2.6vw,20px);color:var(--ink);text-align:center}
 .stage:has(#endwrap:not([hidden])) #vacBtn,.stage:has(#endwrap:not([hidden])) #vac,.stage:has(#endwrap:not([hidden])) #resetBtn{display:none!important}
@@ -614,6 +624,7 @@ canvas{touch-action:none}
 
         </div>
         <div class="endwrap" id="endwrap" hidden>
+          <div class="endpick" id="endPick" hidden><h3>Squish another?</h3><div class="endpicks" id="endPicks"></div></div>
           <div class="endpaper" id="endPaper"><p class="endfort" id="endFort"></p><p class="endlucky" id="endLucky"></p></div>
           <div class="endbtns"><div class="endrow"><button class="btn" id="endSave" aria-label="Save the slip"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 19.5h14"/></svg>Save</button><a class="btn" id="endMore" href="#browse"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>More</a></div><a class="btn" id="endSend" href="#send"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M3 9h18v3.5H3z"/><path d="M12 9v11.5"/><path d="M12 9C10 5 6.5 5 6.5 7.3 6.5 9 9.5 9 12 9zM12 9c2-4 5.5-4 5.5-1.7C17.5 9 14.5 9 12 9z"/></svg>Send one to a friend</a></div>
         </div>
@@ -947,7 +958,7 @@ function disposeAll(){
 function build(){
   lastFortune=null;lastNums=null;target=null;peekHinted=false;
   {const words=(st.text||'').trim().split(/\s+/).length,effL=(words>1||(st.text||'').length>6)?Math.min(st.layers,3):st.layers;WX=Math.min(.11,.016*Math.pow(effL,.62));}
-  giftUI();$('#msg').style.display=fortuneOn()?'':'none';$('#hand').classList.toggle('xmas',!!(st.pick&&['ginger','tree'].includes(st.pick.id)));pressCount=0;firstPressT=0;flatHinted=false;flat={f:0,active:false};flatArrow(false);playT0=lastAct=performance.now();fortRead=false;flatCand=null;$('#endwrap').hidden=true;$('#bigmsg').hidden=true;
+  giftUI();$('#msg').style.display=fortuneOn()?'':'none';$('#hand').classList.toggle('xmas',!!(st.pick&&['ginger','tree'].includes(st.pick.id)));pressCount=0;firstPressT=0;flatHinted=false;flat={f:0,active:false};flatArrow(false);playT0=lastAct=performance.now();fortRead=false;flatCand=null;if(!window.__thumbQuiet)$('#endwrap').hidden=true;$('#bigmsg').hidden=true;
   ball=null;triOf=null;
   if(st.surprise==='beads'){if(!st.ball||!secret)newSecret();slip=null;$('#msg').hidden=false;}
   else{if(!st.ball||!slip||slip.state==='read'||slip.state==='gone')newSlip();secret=null;$('#slots').innerHTML='';$('#msgOmen').innerHTML='';$('#msg').hidden=true;}
@@ -1507,7 +1518,8 @@ function flatArrow(on){const a=$('#flatArrow');if(!a)return;a.hidden=!on;if(!on)
 function flatReady(){if(pressCount<4||!firstPressT)return false;
   if(st.layers>0&&!flakes.length)return false;
   const t=performance.now()-firstPressT;if(t<45000)return false;
-  if(fortuneOn()&&secret&&!fortRead&&t<120000)return false;return true;}
+  if(fortuneOn()&&secret&&!fortRead&&t<120000)return false;
+  if(!fortuneOn()&&!st.gift&&t<90000)return false;return true;}
 function waxAllCracked(){if(pressCount<12)return false;if(!alive[0])return false;let on=0;const al=alive[0];for(let t=0;t<al.length;t++)on+=al[t];return on/(al.length||1)<.3;}
 function startFlat(cy){
   const pos=cgeo.getAttribute('position').array;let mn=1e9,cx=0;for(let i=0;i<KV;i++){mn=Math.min(mn,pos[i*3+1]);cx+=pos[i*3];}cx/=KV;
@@ -1529,7 +1541,7 @@ function moveFlat(cy){
     const text=lastFortune||(secret?secret.parts.join(' '):SECRETS[0].join(' '));
     $('#endFort').textContent=text;$('#endLucky').textContent=st.gift&&st.gift.from?'— '+st.gift.from:'';
     const sw=$('#slipwrap');sw.classList.add('drop');
-    setTimeout(()=>{sw.hidden=true;sw.classList.remove('drop');$('#endwrap').style.setProperty('--endbg',st.clay==='logo'?'#f2b8c8':st.clay);$('#stage').style.setProperty('--endbg',st.clay==='logo'?'#f2b8c8':st.clay);$('#endwrap').hidden=false;SND.rustle(.6);setTimeout(()=>(st.pick&&['ginger','tree'].includes(st.pick.id)?SND.xmasbox():SND.musicbox()),250);finishOne();},700);}
+    setTimeout(()=>{sw.hidden=true;sw.classList.remove('drop');$('#endwrap').style.setProperty('--endbg',st.clay==='logo'?'#f2b8c8':st.clay);$('#stage').style.setProperty('--endbg',st.clay==='logo'?'#f2b8c8':st.clay);setupEnd();$('#endwrap').hidden=false;SND.rustle(.6);setTimeout(()=>(st.pick&&['ginger','tree'].includes(st.pick.id)?SND.xmasbox():SND.musicbox()),250);finishOne();},700);}
 }
 
 // the end card (after squashing it flat, or after the vacuum swallows it): the fortune, then Save / More / Send
@@ -1541,11 +1553,20 @@ function reseedFortune(){$('#slipwrap').hidden=true;$('#floorNote').hidden=true;
   const g=st.gift;st.gift=null;newSecret();st.gift=g;placeBeads();if(typeof slip!=='undefined'&&slip&&slip.state==='read')slip.state='gone';
   fortRead=false;flatHinted=false;flatArrow(false);$('#msg').hidden=false;
   setTimeout(()=>{$('#hint').textContent='Gone! A new fortune is hiding in there…';$('#hint').style.opacity=1;setTimeout(()=>{$('#hint').style.opacity=0;},3200);},500);}
+// the end card shows the fortune only when there was one this round (fortune on, a gift, or already read);
+// with fortune mode off it offers a few other squishies to pick next
+let endChoices=[],pendingPick=null,thumbsBusy=false;
+function endFortuneMode(){return !!st.gift||fortRead||(fortuneOn()&&!!secret);}
+function renderEndPicks(){$('#endPicks').innerHTML=endChoices.map(m=>`<button type="button" data-i="${MENU.indexOf(m)}">${m.img?`<img src="${m.img2||m.img}" alt="">`:`<span class="ph" style="--c:${m.clay}"></span>`}<span>${m.name}</span></button>`).join('');
+  $('#endPicks').querySelectorAll('button').forEach(b=>b.onclick=()=>{try{SND.softpop&&SND.softpop();}catch(e){}const m=MENU[+b.dataset.i];if(thumbsBusy){pendingPick=m;b.style.opacity=.6;return;}pick(m);});}
+function setupEnd(){const f=endFortuneMode();$('#endPaper').hidden=!f;$('#endSave').hidden=!f;$('#endPick').hidden=f;
+  if(f)return;const cur=st.pick&&st.pick.id;endChoices=MENU.filter(m=>m.id!==cur&&m.id!=='a').sort(()=>Math.random()-.5).slice(0,4);renderEndPicks();
+  if(!thumbsDone)setTimeout(()=>makeThumbs(true),900);}
 function showEnding(){$('#hint').style.opacity=0;flatArrow(false);$('#slipwrap').hidden=true;scrollBtn.hidden=true;$('#msg').hidden=true;vacOff(true);clearFloorPapers();
   for(const b of (secret?secret.beads:[]))if(b.mesh.parent)b.mesh.parent.remove(b.mesh);
   const text=lastFortune||(secret?secret.parts.join(' '):SECRETS[0].join(' '));
   $('#endFort').textContent=text;$('#endLucky').textContent=st.gift&&st.gift.from?'— '+st.gift.from:'';
-  $('#endwrap').style.setProperty('--endbg',st.clay==='logo'?'#f2b8c8':st.clay);$('#stage').style.setProperty('--endbg',st.clay==='logo'?'#f2b8c8':st.clay);$('#endwrap').hidden=false;SND.rustle(.6);setTimeout(()=>(st.pick&&['ginger','tree'].includes(st.pick.id)?SND.xmasbox():SND.musicbox()),250);finishOne();}
+  $('#endwrap').style.setProperty('--endbg',st.clay==='logo'?'#f2b8c8':st.clay);$('#stage').style.setProperty('--endbg',st.clay==='logo'?'#f2b8c8':st.clay);setupEnd();$('#endwrap').hidden=false;SND.rustle(.6);setTimeout(()=>(st.pick&&['ginger','tree'].includes(st.pick.id)?SND.xmasbox():SND.musicbox()),250);finishOne();}
 async function slipImage(){
   const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   const bg=getComputedStyle($('#endwrap')).getPropertyValue('--endbg').trim()||'#f2b8c8';g.fillStyle=bg;g.fillRect(0,0,W,H);
@@ -2564,8 +2585,8 @@ function crackPreview(){if(!cgeo||!alive[0]||st.layers<1)return false;const pos=
   for(const f of flakes){const d=Math.hypot(f.c.x-p.x,f.c.y-p.y);if(d<R*.22){letter.remove(f.mesh);f.mesh.geometry.dispose();f.dead=true;continue;}
     const k=1-Math.min(1,d/R);f.mesh.position.addScaledVector(f.n,.012+.05*k*Math.random());ax.set(Math.random()-.5,Math.random()-.5,0).normalize();f.mesh.rotateOnAxis(ax,(.05+.2*k)*Math.random());}
   flakes=flakes.filter(f=>!f.dead);return true;}
-async function makeThumbs(){
-  if(thumbsDone)return;thumbsDone=true;const keep={shape:st.shape,text:st.text,layers:st.layers,pick:st.pick};
+async function makeThumbs(quiet){
+  if(thumbsDone)return;thumbsDone=true;thumbsBusy=true;window.__thumbQuiet=!!quiet;const keep={shape:st.shape,text:st.text,layers:st.layers,pick:st.pick};
   // a separate small renderer just for pictures, so the main view is never resized
   const tc=document.createElement('canvas');tc.width=tc.height=480;let tr;
   try{tr=new T3.WebGLRenderer({canvas:tc,antialias:true,alpha:true,preserveDrawingBuffer:true});}catch(e){return;}
@@ -2573,9 +2594,9 @@ async function makeThumbs(){
   const cam=camera.clone(),resetShadow=()=>{if(key.shadow.map){key.shadow.map.dispose();key.shadow.map=null;}};resetShadow();
   for(const m of MENU){useItem(m);st.clay=m.clay;st.wax=m.wax;st.rare=false;st.fuzzy=false;st.glitter=false;st.skin=null;setNight(false);applyWax();build();
     pivot.rotation.y=0;cam.position.copy(camera.position);cam.quaternion.copy(camera.quaternion);cam.aspect=1;cam.updateProjectionMatrix();
-    tr.render(scene,cam);m.img=tc.toDataURL('image/png');if(m.mat!=='slime'&&crackPreview()){tr.render(scene,cam);m.img2=tc.toDataURL('image/png');}renderGrid();if(!$('#sendPage').hidden&&m===MENU[sendSel])renderSend();await new Promise(r=>setTimeout(r,30));}
+    tr.render(scene,cam);m.img=tc.toDataURL('image/png');if(m.mat!=='slime'&&crackPreview()){tr.render(scene,cam);m.img2=tc.toDataURL('image/png');}renderGrid();if(!$('#sendPage').hidden&&m===MENU[sendSel])renderSend();if(!$('#endPick').hidden&&endChoices.includes(m))renderEndPicks();await new Promise(r=>setTimeout(r,30));}
   resetShadow();tr.dispose();try{tr.forceContextLoss();}catch(e){}
-  Object.assign(st,keep);newOne();}
+  thumbsBusy=false;window.__thumbQuiet=false;Object.assign(st,keep);if(pendingPick){const m=pendingPick;pendingPick=null;pick(m);}else if(!quiet)newOne();}
 function pick(m){useItem(m);renderLayers();location.hash='';newOne();}
 function route(){const h=location.hash,pg=h==='#browse'?'browse':h==='#send'?'send':'squish';browsing=pg!=='squish';
   $('#browsePage').hidden=pg!=='browse';$('#sendPage').hidden=pg!=='send';$('#app').hidden=pg!=='squish';
