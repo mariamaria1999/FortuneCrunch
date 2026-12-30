@@ -243,6 +243,16 @@ button:focus-visible,.upload:focus-within,input:focus-visible,canvas:focus-visib
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .nybg{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .8s;border-radius:inherit}
 .stage.ny .endwrap{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2788%27%20height%3D%2744%27%3E%3Ctext%20x%3D%2744%27%20y%3D%2728%27%20text-anchor%3D%27middle%27%20font-family%3D%27Josefin%20Sans%2CArial%2Csans-serif%27%20font-weight%3D%27700%27%20font-size%3D%2715%27%20fill%3D%27white%27%20fill-opacity%3D%27.2%27%3E2027%3C/text%3E%3C/svg%3E");background-size:88px 44px;background-position:center}
+.stage.uvas .slots{display:none!important}
+.uvadots{position:absolute;left:18px;top:62px;z-index:6;display:grid;grid-template-columns:repeat(3,10px);gap:7px;pointer-events:none}
+.uvadots i{width:10px;height:10px;border-radius:50%;border:1.5px dashed rgba(60,65,90,.35);transition:all .4s}
+.uvadots i.on{border:0;background:radial-gradient(circle at 35% 30%,#fff,#b58ae8 55%,#7a4fc4);box-shadow:0 0 6px rgba(154,111,216,.6)}
+.uvatag{position:absolute;z-index:9;transform:translate(-50%,0);pointer-events:none;background:rgba(255,255,255,.94);border-radius:16px;padding:7px 14px;text-align:center;box-shadow:0 6px 20px rgba(40,30,80,.16);animation:uvatag 3.4s ease forwards;white-space:nowrap}
+.uvatag b{display:block;font:700 11px/1.3 'Josefin Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8a5bd0}
+.uvatag span{display:block;font:15px/1.35 var(--body);color:#2a2e45}
+@keyframes uvatag{0%{opacity:0;transform:translate(-50%,10px) scale(.92)}12%{opacity:1;transform:translate(-50%,0) scale(1)}80%{opacity:1;transform:translate(-50%,-14px)}100%{opacity:0;transform:translate(-50%,-22px)}}
+.endfort.uvalist{font-size:13px;line-height:1.45;text-align:left;text-wrap:initial}
+.endfort.uvalist b{display:inline-block;width:34px;font:700 10.5px/1 'Josefin Sans',sans-serif;letter-spacing:.1em;color:#8a5bd0}
 .nyfx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:8;border-radius:inherit}
 .stage.ny .nybg{opacity:1}
 /*old*/.ny27x{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-family:'Josefin Sans',var(--display),sans-serif;font-weight:700;font-size:min(30vw,240px);letter-spacing:-.04em;color:transparent;-webkit-text-stroke:2px rgba(155,111,216,.2);white-space:nowrap}
@@ -620,7 +630,7 @@ canvas{touch-action:none}
   <div class="app solo" id="app">
 
     <section class="stage-col">
-      <div class="stage" id="stage">
+      <div class="stage" id="stage"><div class="uvadots" id="uvaDots" hidden aria-label="Months"></div>
         <div class="nybg" id="nyBg" aria-hidden="true"></div><div class="nyfx" id="nyFx" aria-hidden="true"></div>
         <canvas id="cv" tabindex="0" aria-label="3D wax-coated letters standing in front of you. Hold to squeeze: the wax cracks and the clay keeps the dents. Drag a cracked piece to peel it. Drag the background to turn it. Space key also squeezes."></canvas>
         <svg class="hand" id="hand" viewBox="0 0 200 230" aria-hidden="true"><g class="body"><g class="f f1"><line x1="66" y1="118" x2="52" y2="46" stroke-width="26"/><circle class="ys" cx="53" cy="52" r="7" fill="#ee8a14" opacity="0"/></g><g class="f f2"><line x1="90" y1="108" x2="86" y2="26" stroke-width="27"/><circle class="ys" cx="86" cy="32" r="7" fill="#ee8a14" opacity="0"/></g><g class="f f3"><line x1="114" y1="110" x2="120" y2="32" stroke-width="26"/><circle class="ys" cx="119" cy="38" r="7" fill="#ee8a14" opacity="0"/></g><g class="f f4"><line x1="136" y1="122" x2="152" y2="64" stroke-width="23"/><circle class="ys" cx="150" cy="70" r="7" fill="#ee8a14" opacity="0"/></g><path class="palm" d="M50 120 Q52 100 76 100 L130 104 Q154 108 154 132 L150 176 Q146 206 112 210 L86 210 Q56 206 50 178 Z"/><g class="f th"><line x1="62" y1="168" x2="22" y2="146" stroke-width="26"/><circle class="ys" cx="28" cy="149" r="7" fill="#ee8a14" opacity="0"/></g></g><g class="mitten"><defs><pattern id="knitP" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0l5 5 5-5M0 5l5 5 5-5" fill="none" stroke="#a81f2e" stroke-width="1.3" opacity=".5"/></pattern><clipPath id="mitC"><path d="M62 206V136C44 134 22 120 15 102C10 88 22 72 38 80L62 96V54C62 30 80 16 104 16C128 16 148 30 148 56V130C148 168 134 190 114 206Z"/></clipPath></defs><path d="M62 206V136C44 134 22 120 15 102C10 88 22 72 38 80L62 96V54C62 30 80 16 104 16C128 16 148 30 148 56V130C148 168 134 190 114 206Z" fill="#d93a48"/><g clip-path="url(#mitC)"><rect x="0" y="0" width="200" height="230" fill="url(#knitP)"/><path d="M60 70h92M60 88h92" stroke="#fff" stroke-width="5" stroke-dasharray="7 7"/><path d="M66 112l8 9 8-9 8 9 8-9 8 9 8-9 8 9 8-9 8 9" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M100 140v22M89 151h22M92 143l16 16M108 143l-16 16" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M118 30q14 6 18 24" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".25"/></g><rect x="54" y="196" width="68" height="30" rx="11" fill="#fff8f0" stroke="#e8dccc" stroke-width="2"/><path d="M64 202v18M74 202v18M84 202v18M94 202v18M104 202v18M114 202v18" stroke="#e8dccc" stroke-width="3"/></g></svg>
@@ -998,8 +1008,8 @@ function build(){
     for(let x=xl;x<=xr;x++){const i=y*N+x;if(!inn[i])continue;h[i]=Math.sqrt(Math.max(0,r*r-(x-cx)*(x-cx)))/N*S*.97*Math.min(1,Math.sqrt((d[i]+.5)/4));}}
   if(lathe&&st.shape==='tree'){const h2=h.slice();for(let y=2;y<N-2;y++)for(let x=0;x<N;x++){const i=y*N+x;if(!inn[i])continue;let a=0,c=0;for(let dy=-2;dy<=2;dy++){const j=i+dy*N;if(inn[j]){a+=h2[j];c++;}}h[i]=a/c;}}
   const sculpt=lathe||(st.shape==='grapes'&&!st.ball);
-  if(st.shape==='grapes'&&!st.ball){const k=N/512,R=GRAPE_R*k*1.0;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;if(!inn[i])continue;let best=0;
-    for(const [gx,gy] of GRAPES){const dx=x-(N/2+gx*k),dy=y-(N*.52+gy*k),q=R*R-dx*dx-dy*dy;if(q>best)best=q;}
+  let gridG=null;if(st.shape==='grapes'&&!st.ball){gridG=new Int8Array(N*N).fill(-1);const k=N/512,R=GRAPE_R*k*1.0;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;if(!inn[i])continue;let best=0;
+    GRAPES.forEach(([gx,gy],gi)=>{const dx=x-(N/2+gx*k),dy=y-(N*.52+gy*k),q=R*R-dx*dx-dy*dy;if(q>best){best=q;gridG[i]=gi;}});
     h[i]=Math.max(Math.sqrt(best),R*.18*Math.min(1,(d[i]+.5)/3))/N*S*.9;}}
   const thk=sculpt?1:st.ball?(st.ballR||1.4)*.98:egg?.25*S*.92:st.shape==='ginger'?TH*1.15:(st.shape!=='word'?TH*2.4:TH);
   if(!innCount)return;
@@ -1042,6 +1052,7 @@ function build(){
   const cg=new T3.BufferGeometry();cg.setAttribute('position',new T3.BufferAttribute(pos,3));cg.setAttribute('uv',new T3.BufferAttribute(uv,2));
   cg.setIndex(idx);cg.computeVertexNormals();
   cgeo=cg;KV=k;z0=new Float32Array(k);vol0=0;for(let i=0;i<k;i++){z0[i]=pos[i*3+2];vol0+=2*pos[i*3+2];}
+  UVA.of=null;UVA.cent=null;UVA.popped=[];UVA.hold=null;UVA.n=0;renderUvaDots();if(gridG){UVA.of=new Int8Array(k).fill(-1);for(let i=0;i<N*N;i++)if(map[i]>=0)UVA.of[map[i]]=gridG[i];}
   // standing upright, bottom resting on the table
   letter=new T3.Group();letter.position.y=-minY+.005;pivot.add(letter);
   clay=new T3.Mesh(cg,clayMat);clay.castShadow=true;letter.add(clay);
@@ -1369,10 +1380,20 @@ const BELL={ring(v=1,big=true){if(!audio())return;const t0=ac.currentTime,notes=
     for(const [r,g,d] of [[1,.05,big?.9:.6],[2.76,.025,.45],[5.4,.014,.25],[8.93,.008,.14]]){const o=ac.createOscillator(),gn=ac.createGain();o.type='sine';o.frequency.value=base*r*(1+(Math.random()-.5)*.004);
       gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(g*hv,t+.003);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn).connect(out);o.start(t);o.stop(t+d+.05);}
     noise(t,.012,'highpass',7000,1,.03*hv,pan);}}};
+const WATER={
+  bub(t,f0,f1,dur,g,pan){const o=ac.createOscillator(),gn=ac.createGain(),pn=ac.createStereoPanner?ac.createStereoPanner():null;o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(g,t+.004);gn.gain.exponentialRampToValueAtTime(.0001,t+dur);if(pn){pn.pan.value=pan||0;o.connect(gn).connect(pn).connect(master);}else o.connect(gn).connect(master);o.start(t);o.stop(t+dur+.02);},
+  squelch(v=1){if(!audio())return;const t=ac.currentTime;noise(t,.09,'lowpass',700+Math.random()*400,6,.05*v,(Math.random()-.5)*.4);
+    for(let i=0;i<2+Math.floor(Math.random()*3);i++)WATER.bub(t+Math.random()*.12,280+Math.random()*250,700+Math.random()*500,.05+Math.random()*.04,.05*v,(Math.random()-.5)*.6);},
+  drip(v=1){if(!audio())return;const t=ac.currentTime;WATER.bub(t,500+Math.random()*400,1300+Math.random()*700,.04,.04*v,(Math.random()-.5)*.6);},
+  pop(v=1){if(!audio())return;const t=ac.currentTime;noise(t,.012,'highpass',3000,1,.12*v,0);WATER.bub(t,420,1900,.07,.14*v,0);
+    noise(t+.01,.35,'lowpass',2200,1,.07*v,(Math.random()-.5)*.3);
+    for(let i=0;i<7;i++)WATER.bub(t+.08+Math.random()*.45,600+Math.random()*900,1500+Math.random()*1500,.03+Math.random()*.03,.03*v,(Math.random()-.5)*.8);}};
 const ICE={tink(v=1){if(!audio())return;const t=ac.currentTime;for(let i=0;i<3+Math.floor(Math.random()*4);i++)noise(t+Math.random()*.08,.006+Math.random()*.01,'bandpass',4200+Math.random()*4000,18,.06*v,(Math.random()-.5));}};
 for(const k of ['snow','squish','crunch','creak','flake','land']){const orig=SND[k];
   SND[k]=function(v){const m=(typeof matKind==='function')?matKind():'';
     if(m==='slime'){SLIME.tick(Math.min(1.2,(v||1)));return;}
+    if(m==='water'&&!st.ball){if(k==='squish'){WATER.squelch(v||1);return;}if(k==='snow'){if(Math.random()<.18)WATER.drip(v||1);if(!waxAllGone())return;}}
     if(m==='ice'&&(k==='crunch'||k==='flake')&&Math.random()<.7)ICE.tink(v||1);
     if(st.fuzzy&&(k==='crunch'||k==='flake'||k==='creak')){const a2=[...arguments];a2[0]=(v||1)*.5;return orig.apply(SND,a2);}
     return orig.apply(SND,arguments);};}
@@ -1588,7 +1609,9 @@ let endChoices=[],pendingPick=null,thumbsBusy=false;
 function endFortuneMode(){return !!st.gift||fortRead||(fortuneOn()&&!!secret);}
 function renderEndPicks(){$('#endPicks').innerHTML=endChoices.map(m=>`<button type="button" data-i="${MENU.indexOf(m)}">${m.img?`<img src="${m.img2||m.img}" alt="">`:`<span class="ph" style="--c:${m.clay}"></span>`}<span>${m.name}</span></button>`).join('');
   $('#endPicks').querySelectorAll('button').forEach(b=>b.onclick=()=>{try{SND.softpop&&SND.softpop();}catch(e){}const m=MENU[+b.dataset.i];if(thumbsBusy){pendingPick=m;b.style.opacity=.6;return;}pick(m);});}
-function setupEnd(){if(st.pick&&st.pick.id==='grapes')setTimeout(nyFinale,150);const f=endFortuneMode();$('#endPaper').hidden=!f;$('#endSave').hidden=!f;$('#endPick').hidden=f;
+function setupEnd(){if(st.pick&&st.pick.id==='grapes')setTimeout(nyFinale,150);const uv=!!(st.pick&&st.pick.id==='grapes'&&!st.gift);const ef=$('#endFort');ef.classList.toggle('uvalist',uv);
+  if(uv){ef.innerHTML=UVA_MON.map((m,i)=>`<b>${m.slice(0,3).toUpperCase()}</b>${UVA_WISH[i]}`).join('<br>');$('#endPaper').hidden=false;$('#endSave').hidden=true;$('#endPick').hidden=true;return;}
+  const f=endFortuneMode();$('#endPaper').hidden=!f;$('#endSave').hidden=!f;$('#endPick').hidden=f;
   if(f)return;const cur=st.pick&&st.pick.id;endChoices=MENU.filter(m=>m.id!==cur&&m.id!=='a').sort(()=>Math.random()-.5).slice(0,4);renderEndPicks();
   if(!thumbsDone)setTimeout(()=>makeThumbs(true),900);}
 function showEnding(){$('#hint').style.opacity=0;flatArrow(false);$('#slipwrap').hidden=true;scrollBtn.hidden=true;$('#msg').hidden=true;vacOff(true);clearFloorPapers();
@@ -1947,6 +1970,9 @@ function stepCam(now){if(!cam.on||!cam.ready||!cam.video||browsing)return;if(now
 
 /* ---------- other textures: clear ice cubes and wax-free jelly slime ---------- */
 const slimeMat=new T3.MeshPhysicalMaterial({color:0xffffff,roughness:.05,metalness:0,clearcoat:1,clearcoatRoughness:.02,transmission:.22,transparent:true,opacity:.96,side:T3.FrontSide});
+const waterMat=new T3.MeshPhysicalMaterial({map:clayTex,roughness:.05,metalness:0,clearcoat:1,clearcoatRoughness:.02,transmission:.18,transparent:true,opacity:.97,emissive:0xffffff,emissiveMap:clayTex,emissiveIntensity:.22,side:T3.FrontSide});
+const juiceMats=[new T3.MeshPhysicalMaterial({color:lin('#a9e06a'),roughness:.04,clearcoat:1,transparent:true,opacity:.85,emissive:lin('#7fbf3f'),emissiveIntensity:.15}),new T3.MeshPhysicalMaterial({color:lin('#b58ae8'),roughness:.04,clearcoat:1,transparent:true,opacity:.85,emissive:lin('#8a5bd0'),emissiveIntensity:.15})];
+const dropGeo=new T3.SphereGeometry(.022,10,8);
 const iceCore=new T3.MeshPhysicalMaterial({color:0xffffff,roughness:.06,metalness:0,clearcoat:1,clearcoatRoughness:.03,transmission:.6,transparent:true,opacity:.82});
 const matKind=()=>st.ball?'':(st.pick&&st.pick.mat)||'';
 function applyMat(){const k=matKind();if(!clay)return;clay.castShadow=!k;
@@ -1954,6 +1980,7 @@ function applyMat(){const k=matKind();if(!clay)return;clay.castShadow=!k;
   if(k==='slime'){slimeMat.color.copy(lin(st.clay));clay.material=slimeMat;
     for(const sd of [0,1])if(alive[sd]){alive[sd].fill(0);rebuildIntact(sd);}}
   else if(k==='ice'){iceCore.color.copy(lin(st.clay));clay.material=iceCore;}
+  else if(k==='water'){clay.material=waterMat;clay.castShadow=true;}
   else clay.material=clayMat;
   if(k==='glaze')clay.castShadow=true;}
 
@@ -2208,6 +2235,7 @@ function frame(now){
     if(k>=1){letter.position.x=0;crackAt(strain.p,strain.side,crackR(),true);strain=null;}}
   else if(letter&&letter.position.x)letter.position.x=0;
   if(pressing&&!strain&&st.layers>1&&!ball){holdTick=(holdTick||0)+1;if(holdTick%14===0)crackAt(PRESS,pressSide,Math.min(1.25,crackR()*(1+(now-pressT)/900)),false);}
+  if(uvaMode())stepUvas(now);
   if(pressing&&squashed<.34+.2*handG){const rate=.42*Math.max(.15,1-squashed/(.34+.2*handG))*dt;squashed+=rate;deform(rate*(1+.6*handG)*(strain?.12:1),1-.45*grip-.15*handG);
     // clay sound: dense little crunches, like stepping in fresh snow
     let n=Math.min(2,rate*260);while(n>0){if(Math.random()<n)SND.snow(.6+Math.random()*.6);n-=1;}}
@@ -2420,6 +2448,41 @@ function nyFinale(){const fx=$('#nyFx');if(!fx)return;const r=fx.getBoundingClie
       e.style.left=x+'px';e.style.top=y+'px';e.style.setProperty('--c',i%6?c:'#fff3c4');e.style.setProperty('--dx',Math.cos(a)*d+'px');e.style.setProperty('--dy',Math.sin(a)*d+'px');fx.appendChild(e);setTimeout(()=>e.remove(),1900);}
   },k*260+Math.random()*120);}
 function nyLoop(){clearTimeout(nyT);if(!$('#stage').classList.contains('ny'))return;if(!document.hidden&&!browsing)nyBurst();nyT=setTimeout(nyLoop,3500+Math.random()*4000);}
+/* ---------- Uvas de la Suerte: hold a grape until it bursts; each one is a wish for the next month ---------- */
+var UVA={of:null,cent:null,popped:[],hold:null,n:0};
+const UVA_WISH=['Read 2 books','Cook 1 new recipe','Run 3 times','Call an old friend','Take 1 trip somewhere new','Swim outdoors once','Spend 1 whole day offline','Watch 3 sunsets','Learn 10 words in a new language','Visit 1 museum','Write 1 letter by hand','Make a gift for someone'];
+const UVA_MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function uvaMode(){return !!(st.pick&&st.pick.id==='grapes'&&!st.gift&&!st.ball&&UVA.of);}
+function waxAllGone(){return false;}
+function renderUvaDots(){const el=$('#uvaDots');if(!el)return;const on=!!(st.pick&&st.pick.id==='grapes'&&!st.gift);el.hidden=!on;$('#stage').classList.toggle('uvas',on);
+  if(on)el.innerHTML=UVA_MON.map((m,i)=>`<i class="${i<UVA.n?'on':''}" title="${m}"></i>`).join('');}
+function uvaCenters(){if(UVA.cent)return UVA.cent;const pos=cgeo.getAttribute('position').array,c=GRAPES.map(()=>({x:0,y:0,n:0,v:-1,z:0}));
+  for(let i=0;i<KV;i++){const g=UVA.of[i];if(g<0)continue;const o=c[g];o.x+=pos[i*3];o.y+=pos[i*3+1];o.n++;if(z0[i]>o.z){o.z=z0[i];o.v=i;}}
+  for(const o of c)if(o.n){o.x/=o.n;o.y/=o.n;}return UVA.cent=c;}
+function stepUvas(now){
+  if(!pressing||target||flat.active||UVA.n>=12){UVA.hold=null;return;}
+  const c=uvaCenters();let g=-1,bd=1e9;c.forEach((o,i)=>{if(!o.n||UVA.popped.includes(i))return;const d=Math.hypot(o.x-PRESS.x,o.y-PRESS.y);if(d<bd){bd=d;g=i;}});
+  if(g<0||waxOver(c[g].v)){UVA.hold=null;return;}
+  if(!UVA.hold||UVA.hold.g!==g)UVA.hold={g,t:now};
+  const k=(now-UVA.hold.t)/1100;
+  if(letter){letter.position.x=(Math.random()-.5)*.008*Math.min(1,k);}
+  if(k>.25&&Math.random()<.06)WATER.squelch(.5);
+  if(k>=1){UVA.hold=null;popUva(g);}}
+function popUva(g){
+  const c=uvaCenters()[g],pos=cgeo.getAttribute('position').array;UVA.popped.push(g);const m=UVA.n++;
+  let lost=0;for(let i=0;i<KV;i++){if(UVA.of[i]!==g)continue;const nz=Math.max(z0[i]*.22,.015);lost+=2*(z0[i]-nz);z0[i]=nz;
+    pos[i*3+2]=Math.min(pos[i*3+2],nz);pos[(KV+i)*3+2]=Math.max(pos[(KV+i)*3+2],-nz);}
+  vol0-=lost;cgeo.attributes.position.needsUpdate=true;cgeo.computeVertexNormals();syncWax();
+  const p=new T3.Vector3(c.x,c.y,c.z*.6),col=GRAPES[g][2];
+  knockLoose(p,.5,1);
+  const before=flakes.length;burst(p,26,1.5,juiceMats[col]);for(let i=before;i<flakes.length;i++){flakes[i].mesh.geometry=dropGeo;flakes[i].mesh.scale.setScalar(.5+Math.random()*1.2);}
+  WATER.pop(1);try{navigator.vibrate&&navigator.vibrate([8,20,25])}catch(e){}
+  uvaTag(p,m);renderUvaDots();
+  if(UVA.n>=12)setTimeout(()=>{if(uvaMode()||st.pick.id==='grapes')showEnding();},2300);}
+function uvaTag(p,m){const w=letter.localToWorld(p.clone()).project(camera),sr=$('#stage').getBoundingClientRect(),cr=cv.getBoundingClientRect();
+  const el=document.createElement('div');el.className='uvatag';el.innerHTML=`<b>${UVA_MON[m]}</b><span>${UVA_WISH[m]}</span>`;
+  el.style.left=Math.max(90,Math.min(sr.width-90,cr.left-sr.left+(w.x+1)/2*cr.width))+'px';el.style.top=Math.max(70,cr.top-sr.top+(1-w.y)/2*cr.height-40)+'px';
+  $('#stage').appendChild(el);setTimeout(()=>el.remove(),3400);}
 function newSecret(){const p=st.gift?(st.gift.used=true,st.gift.parts.slice()):(st.pick&&st.pick.id==='grapes'?NEWYEAR[Math.floor(Math.random()*NEWYEAR.length)].slice():drawFortune());secret={parts:p,found:p.map(()=>false),inSlot:p.map(()=>false),beads:[]};
   $('#slots').innerHTML=p.map((_,i)=>`<div class="prow"><span class="slot" data-i="${i}" style="--c:${BEADCOLS[i%3]}"></span><span class="ptext" data-p="${i}"></span></div>`).join('');renderSecret();}
 let lastFound=-1;
@@ -2430,6 +2493,7 @@ function renderSecret(){if(!secret)return;secret.drawn=secret.drawn||[];$('#msgC
     if(!v||!secret.found[i]){t.innerHTML='';return;}const fresh=!secret.drawn[i];secret.drawn[i]=1;if(fresh)t.innerHTML=spell(secret.parts[i],0);else if(!t.textContent)t.textContent=secret.parts[i];});}
 function placeBeads(){
   if(!secret||!cgeo||st.surprise!=='beads')return;for(const b of secret.beads)if(b.mesh.parent)b.mesh.parent.remove(b.mesh);secret.beads=[];
+  if(uvaMode())return;
   if(!fortuneOn())return;
   const pos=cgeo.getAttribute('position').array;let zMax=0;for(let i=0;i<KV;i++)zMax=Math.max(zMax,z0[i]);
   const cand=[];for(let i=0;i<KV;i+=2)if(z0[i]>zMax*(st.shape==='word'?.22:.5))cand.push(i);if(!cand.length)return;
@@ -2561,7 +2625,7 @@ const MENU=[
  {id:'star',name:'Lucky Star',note:'Thick crust',shape:'star',text:'A',layers:5,clay:'#ffd25e',wax:'#fff0bf',ar:'3/4'},
  {id:'ginger',name:'Gingerbread',note:'Iced cookie under a sugar glaze',shape:'ginger',text:'A',layers:3,clay:'#b8733a',wax:'#fff1dc',ar:'1/1',mat:'glaze'},
  {id:'cake',name:'Birthday Cake',note:'Three tiers of frosting',shape:'cake',text:'A',layers:5,clay:'#ffa3c4',wax:'#fff4f6',mat:'glaze',ar:'1/1'},
- {id:'grapes',name:'12 Grapes',note:'One grape for each month of the new year',shape:'grapes',text:'A',layers:3,clay:'#9a6fd8',wax:'#fbf3e2',ar:'4/5'},
+ {id:'grapes',name:'Uvas de la Suerte',note:'Twelve lucky grapes, one wish for each month',shape:'grapes',text:'A',layers:3,clay:'#9a6fd8',wax:'#fbf3e2',ar:'4/5',mat:'water'},
  {id:'tree',name:'Christmas Tree',note:'Lights under a sugar glaze',shape:'tree',text:'A',layers:3,clay:'#2e9a58',wax:'#e8f7ec',ar:'4/5',mat:'glaze',glazeOp:.62},
  {id:'pebble',name:'River Pebble',note:'10 layers, cracks like a shell',shape:'pebble',text:'A',layers:10,clay:'#6fd6ae',wax:'#f6f1e7',ar:'1/1'},
  {id:'hi',name:'Hi',note:'Bubblegum clay',shape:'word',text:'hi',layers:1,clay:'#79b8ff',wax:'#e5dcff',ar:'1/1'},
