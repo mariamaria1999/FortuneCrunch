@@ -31,16 +31,32 @@ h1 a{color:inherit;text-decoration:none}
 const FORTUNES=[
 "A small risk today opens a big door tomorrow.","Someone is thinking of you right now.","Your next good idea will arrive in the shower.","Say yes to the next invitation.","The answer you need is in a conversation you haven't had yet.","A pleasant surprise is waiting in your mailbox.","You are closer than you think.","Good news travels to you this week.","An old friend will make you laugh soon.","Trust the plan you made when you were calm.","Your kindness will come back to you twice.","The best part of your year hasn't happened yet.","A stranger will remember your smile.","Today is a good day to start the thing you keep postponing.","Luck favours the one who shows up.","You will find what you lost in an unexpected place.","Patience now, celebration later.","Your hard work is about to be noticed.","Take the scenic route.","A new hobby will bring you a new friend.","Eat the dessert.","You already know what to do.","Something you planted long ago is about to bloom.","Your future self says thank you.","A cosy evening fixes more than you think.","Call the person you just thought of.","Small steps, every day, add up to a mountain.","You will soon be somewhere you've never been.","The universe likes your style.","An unexpected compliment is coming your way.","Done is better than perfect.","Rest is productive too.","You will laugh until it hurts this month.","Your curiosity will lead you somewhere good.","A door closes so a better one can open.","Someone admires you quietly.","Money comes to those who count it kindly.","You are the plot twist.","Good things take time. Great things take a cookie.","Follow the smell of fresh bread.","Your next adventure starts with a single message.","What you seek is also seeking you.","Be the reason someone smiles today.","A lucky number will follow you all week.","Your instincts are right this time.","The stars approve of your next decision.","Wear the outfit you've been saving.","You will hear a song that changes your mood.","A warm drink and a good book are in your future.","Today, the coffee will be perfect.","You will make someone's day without knowing it.","Bold moves look good on you.","The weekend will be better than planned.","Let go of one thing, and gain two.","Someone will ask for your advice and take it.","You will be on time for everything today.","Your plants will thrive.","Expect a sunny surprise.","A message you've been waiting for is on its way.","Joy is hiding in an ordinary moment.","This cookie is the first of many good signs.","Fortune favours the curious.","Your laugh is contagious. Use it often.","A long walk will solve a short problem.","Help is closer than it looks.","Life is short. Break more cookies."];
 const $=s=>document.querySelector(s),stage=$('#stage');
-const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;stage.prepend(R.domElement);
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;stage.prepend(R.domElement);
 const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,50);
 sc.add(new THREE.HemisphereLight(0xffffff,0xc8cbe0,.8));const sun=new THREE.DirectionalLight(0xfff1dc,1.1);sun.position.set(2.5,4.5,3);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=6;Object.assign(sun.shadow.camera,{left:-3,right:3,top:3,bottom:-3});sc.add(sun);
 const fl=new THREE.DirectionalLight(0xdfe6ff,.35);fl.position.set(-3,2,-1);sc.add(fl);
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.ShadowMaterial({opacity:.16}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;sc.add(floor);
-// baked biscuit texture, darker at the rim
-const cv=document.createElement('canvas');cv.width=cv.height=512;{const g=cv.getContext('2d'),gr=g.createRadialGradient(256,256,25,256,256,256);gr.addColorStop(0,'#e4c391');gr.addColorStop(.7,'#d9b07a');gr.addColorStop(.93,'#c99a60');gr.addColorStop(1,'#b5864c');g.fillStyle=gr;g.fillRect(0,0,512,512);
-  for(let i=0;i<9000;i++){g.fillStyle=`rgba(${Math.random()<.5?'120,60,10':'255,235,190'},${Math.random()*.08})`;g.fillRect(Math.random()*512,Math.random()*512,2,2);}}
-const tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;
-const mat=new THREE.MeshStandardMaterial({map:tex,roughness:.82,side:THREE.DoubleSide});
+// baked surface: colour, bump and roughness drawn on canvases — mottled golden bake, toasted rim, pores and hairline cracks
+function bakeMaps(){const S=1024,col=document.createElement('canvas'),bmp=document.createElement('canvas');col.width=col.height=bmp.width=bmp.height=S;
+  const c=col.getContext('2d'),b=bmp.getContext('2d'),rnd=Math.random;
+  const gr=c.createRadialGradient(S/2,S/2,S*.05,S/2,S/2,S*.5);gr.addColorStop(0,'#e2ba7e');gr.addColorStop(.62,'#d8ad70');gr.addColorStop(.86,'#c99a5a');gr.addColorStop(.97,'#b98443');gr.addColorStop(1,'#a8743a');c.fillStyle=gr;c.fillRect(0,0,S,S);
+  b.fillStyle='#808080';b.fillRect(0,0,S,S);
+  // soft blotches of lighter and darker bake
+  c.filter='blur(18px)';b.filter='blur(14px)';
+  for(let n=0;n<160;n++){const x=rnd()*S,y=rnd()*S,r=20+rnd()*70,d=rnd()<.5;c.fillStyle=d?`rgba(170,110,50,${.05+rnd()*.07})`:`rgba(250,228,185,${.06+rnd()*.08})`;c.beginPath();c.arc(x,y,r,0,7);c.fill();
+    b.fillStyle=d?`rgba(60,60,60,${.08+rnd()*.1})`:`rgba(200,200,200,${.08+rnd()*.1})`;b.beginPath();b.arc(x,y,r*.8,0,7);b.fill();}
+  c.filter=b.filter='none';
+  // pores
+  for(let n=0;n<2600;n++){const x=rnd()*S,y=rnd()*S,r=.5+rnd()*1.4;c.fillStyle=`rgba(140,85,35,${.06+rnd()*.12})`;c.beginPath();c.arc(x,y,r,0,7);c.fill();b.fillStyle=`rgba(20,20,20,${.25+rnd()*.3})`;b.beginPath();b.arc(x,y,r*1.1,0,7);b.fill();}
+  // hairline cracks: short wandering lines, dark in the middle with a pale lip
+  for(let n=0;n<70;n++){let x=rnd()*S,y=rnd()*S,a=rnd()*6.28;const pts=[[x,y]],len=5+Math.floor(rnd()*14);for(let q=0;q<len;q++){a+=(rnd()-.5)*1.1;x+=Math.cos(a)*(4+rnd()*7);y+=Math.sin(a)*(4+rnd()*7);pts.push([x,y]);}
+    for(const [ctx,w,st] of [[c,2.4,'rgba(250,232,195,.35)'],[c,1.1,'rgba(120,70,25,.45)'],[b,2.2,'rgba(0,0,0,.6)']]){ctx.strokeStyle=st;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(const p of pts)ctx.lineTo(p[0],p[1]);ctx.stroke();}}
+  // fine grain
+  const id=b.getImageData(0,0,S,S),d=id.data;for(let q=0;q<d.length;q+=4){const v=(rnd()-.5)*26;d[q]+=v;d[q+1]+=v;d[q+2]+=v;}b.putImageData(id,0,0);
+  const t1=new THREE.CanvasTexture(col);t1.encoding=THREE.sRGBEncoding;t1.anisotropy=4;const t2=new THREE.CanvasTexture(bmp);t2.anisotropy=4;return [t1,t2];}
+const [tex,bump]=bakeMaps();
+const mat=new THREE.MeshStandardMaterial({map:tex,bumpMap:bump,bumpScale:.012,roughness:.86,metalness:0,side:THREE.DoubleSide});
+const edgeMat=new THREE.MeshStandardMaterial({color:0xc99558,roughness:.9,bumpMap:bump,bumpScale:.01});
 // a fortune cookie, built the way it is made: a disc folded into a taco (crease on top, layers puffed apart),
 // then each half swung round the middle so the crease pinches in and the two cheeks face each other
 const N=80,TH=.9,GP=.28,PC=.1,WZ=.35,AX=new THREE.Vector3(0,-1,0);
@@ -48,13 +64,22 @@ function rot(p,ax,an){const c=Math.cos(an),s=Math.sin(an),d=ax.dot(p);return p.c
 function place(x,y){const sg=y>=0?1:-1,ym=Math.sqrt(Math.max(1e-4,1-x*x)),a=Math.abs(y),t=a/ym,sx=x>=0?1:-1;
   let p=new THREE.Vector3(x,-a-PC*Math.exp(-x*x/.04)*(1-t)*(1-t),sg*(GP*Math.sin(Math.PI*Math.min(1,t*1.05))+.012+.03*t));
   return rot(p,AX,-sx*TH*Math.tanh(Math.abs(x)/WZ)).toArray();}
-function half(sgn){const pos=[],uv=[],idx=[],M=N/2;
+const THK=.032;
+function half(sgn){const pos=[],uv=[],M=N/2,W=M+1;
   for(let j=0;j<=N;j++)for(let i=0;i<=M;i++){const u=sgn*(i/M),v=j/N*2-1,x=u,y=v*Math.sqrt(Math.max(0,1-u*u));pos.push(...place(x,y));uv.push((x+1)/2,(y+1)/2);}
-  for(let j=0;j<N;j++)for(let i=0;i<M;i++){const a=j*(M+1)+i,b=a+1,c=a+M+1,d=c+1;if(sgn>0)idx.push(a,c,b,b,c,d);else idx.push(a,b,c,b,d,c);}
+  const idx=[];for(let j=0;j<N;j++)for(let i=0;i<M;i++){const a=j*W+i,b=a+1,c=a+W,d=c+1;if(sgn>0)idx.push(a,c,b,b,c,d);else idx.push(a,b,c,b,d,c);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
-  const m=new THREE.Mesh(g,mat);m.castShadow=true;return m;}
+  // inner sheet: the outer one pushed in along its normals, faces flipped
+  const nr=g.getAttribute('normal').array,K=pos.length/3,all=pos.slice(),auv=uv.slice();for(let q=0;q<K;q++){all.push(pos[q*3]-nr[q*3]*THK,pos[q*3+1]-nr[q*3+1]*THK,pos[q*3+2]-nr[q*3+2]*THK);auv.push(uv[q*2],uv[q*2+1]);}
+  const id2=idx.slice();for(let q=0;q<idx.length;q+=3)id2.push(idx[q]+K,idx[q+2]+K,idx[q+1]+K);
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(all,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(auv,2));G.setIndex(id2);G.computeVertexNormals();
+  // edge bands along the rim (both layers) and the break line at the middle
+  const ep=[],ei=[];const band=list=>{const o=ep.length/3;for(const q of list){ep.push(all[q*3],all[q*3+1],all[q*3+2],all[(q+K)*3],all[(q+K)*3+1],all[(q+K)*3+2]);}for(let n=0;n<list.length-1;n++){const a=o+n*2;ei.push(a,a+1,a+2,a+1,a+3,a+2);}};
+  band([...Array(W).keys()]);band([...Array(W).keys()].map(i=>N*W+i));band([...Array(N+1).keys()].map(j=>j*W));
+  const E=new THREE.BufferGeometry();E.setAttribute('position',new THREE.Float32BufferAttribute(ep,3));E.setIndex(ei);E.computeVertexNormals();
+  const grp=new THREE.Group(),m=new THREE.Mesh(G,mat),e=new THREE.Mesh(E,new THREE.MeshStandardMaterial({color:0xc99558,roughness:.9,side:THREE.DoubleSide}));m.castShadow=e.castShadow=true;grp.add(m,e);grp.geometryList=[G,E];return grp;}
 const cookie=new THREE.Group(),L=half(-1),Rt=half(1);cookie.add(L,Rt);sc.add(cookie);
-{const bb=new THREE.Box3().setFromObject(cookie),c=bb.getCenter(new THREE.Vector3());for(const h of [L,Rt]){h.geometry.translate(-c.x,-bb.max.y,-c.z);}}
+{const bb=new THREE.Box3().setFromObject(cookie),c=bb.getCenter(new THREE.Vector3());for(const h of [L,Rt])for(const gg of h.geometryList)gg.translate(-c.x,-bb.max.y,-c.z);}
 const RY=+(new URLSearchParams(location.search).get('ry')||.8);
 const crumbs=[];const crumbG=new THREE.DodecahedronGeometry(.035,0);
 let st='whole',t0=0,wob=0,bend=0,drag=null,lastTick=0;
