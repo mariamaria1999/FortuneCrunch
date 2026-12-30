@@ -974,7 +974,7 @@ function build(){
   lastFortune=null;lastNums=null;target=null;peekHinted=false;
   {const words=(st.text||'').trim().split(/\s+/).length,effL=(words>1||(st.text||'').length>6)?Math.min(st.layers,3):st.layers;WX=Math.min(.11,.016*Math.pow(effL,.62));}
   giftUI();$('#msg').style.display=fortuneOn()?'':'none';$('#hand').classList.toggle('xmas',!!(st.pick&&['ginger','tree'].includes(st.pick.id)));pressCount=0;firstPressT=0;flatHinted=false;flat={f:0,active:false};flatArrow(false);playT0=lastAct=performance.now();fortRead=false;flatCand=null;if(!window.__thumbQuiet)$('#endwrap').hidden=true;$('#bigmsg').hidden=true;
-  ball=null;triOf=null;{const ny=!!(st.pick&&st.pick.id==='grapes');const sg=$('#stage');if(sg.classList.contains('ny')!==ny){sg.classList.toggle('ny',ny);if(ny)setTimeout(nyLoop,1500);}}
+  ball=null;triOf=null;{const ny=false&&!!(st.pick&&st.pick.id==='grapes');const sg=$('#stage');if(sg.classList.contains('ny')!==ny){sg.classList.toggle('ny',ny);if(ny)setTimeout(nyLoop,1500);}}
   if(st.surprise==='beads'){if(!st.ball||!secret)newSecret();slip=null;$('#msg').hidden=false;}
   else{if(!st.ball||!slip||slip.state==='read'||slip.state==='gone')newSlip();secret=null;$('#slots').innerHTML='';$('#msgOmen').innerHTML='';$('#msg').hidden=true;}
   $('#slipwrap').hidden=true;
