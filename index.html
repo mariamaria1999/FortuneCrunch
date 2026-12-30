@@ -826,7 +826,8 @@ function drawSource(g,size){
     lines.forEach((l,i)=>g.fillText(l,size/2,y0+i*lh));
   }
 }
-const FANCY=['tree','gift','snow','ginger','flower','cupcake','clover','moon','cake','cube','blob'];
+const GRAPES=[[-84,-112,1],[0,-118,0],[84,-112,1],[-126,-40,0],[-42,-38,1],[42,-38,0],[126,-40,1],[-84,34,1],[0,36,0],[84,34,1],[-42,106,0],[42,106,1]],GRAPE_R=47;
+const FANCY=['grapes','tree','gift','snow','ginger','flower','cupcake','clover','moon','cake','cube','blob'];
 function drawFancy(g,size){const k=size/512,P=(x,y)=>[size/2+x*k,size*.52+y*k];g.fillStyle='#000';g.strokeStyle='#000';g.lineJoin='round';g.lineCap='round';
   const poly=(pts,lw)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...P(...p)):g.moveTo(...P(...p)));g.closePath();g.fill();if(lw){g.lineWidth=lw*k;g.stroke();}};
   const circ=(x,y,r)=>{g.beginPath();g.arc(...P(x,y),r*k,0,6.2832);g.fill();};
@@ -838,6 +839,7 @@ function drawFancy(g,size){const k=size/512,P=(x,y)=>[size/2+x*k,size*.52+y*k];g
   else if(sh==='snow'){circ(0,100,122);circ(0,-52,90);circ(0,-170,58);}
   else if(sh==='ginger'){// a classic cookie-cutter gingerbread person: round head, short stubby arms, wide stance
     circ(0,-122,82);ell(0,22,82,96);line([-40,-30],[-160,-48],76);line([40,-30],[160,-48],76);line([-30,70],[-86,188],80);line([30,70],[86,188],80);}
+  else if(sh==='grapes'){for(const [x,y] of GRAPES)circ(x,y,GRAPE_R);g.lineWidth=16*k;g.beginPath();g.moveTo(...P(0,-158));g.quadraticCurveTo(...P(8,-190),...P(26,-200));g.stroke();}
   else if(sh==='cake'){// three tiers + one candle
     poly([[-186,96],[186,96],[186,196],[-186,196]],34);poly([[-136,6],[136,6],[136,102],[-136,102]],34);poly([[-88,-80],[88,-80],[88,12],[-88,12]],34);}
   else if(sh==='cube'){poly([[-118,-112],[118,-112],[118,124],[-118,124]],80);}
@@ -898,6 +900,13 @@ function paintClay(){
       });
       g.fillStyle='#ffcf3a';g.fillRect(0,Y(-214),C,20*k);
     }
+  } else if(st.shape==='grapes'&&st.mode!=='image'){
+    // green and purple grapes, each with its own bloom and highlight; brown stem
+    const k=C/512,P=(x,y)=>[C/2+x*k,C*.52+y*k];g.fillStyle='#6b4aa8';g.fillRect(0,0,C,C);
+    const col=[['#d9f2a8','#8fc552','#4f7d22'],['#e7d2ff','#9a6fd8','#4e2f8f']];
+    for(const [x,y,c] of GRAPES){const [cx,cy]=P(x,y),R=GRAPE_R*k*1.05,[a,b,d]=col[c];const gr=g.createRadialGradient(cx-R*.35,cy-R*.4,R*.05,cx,cy,R);gr.addColorStop(0,a);gr.addColorStop(.55,b);gr.addColorStop(1,d);g.fillStyle=gr;g.beginPath();g.arc(cx,cy,R,0,6.283);g.fill();
+      for(let i=0;i<120;i++){const t=Math.random()*6.283,r=Math.random()*R;g.fillStyle=`rgba(255,255,255,${Math.random()*.08})`;g.fillRect(cx+Math.cos(t)*r,cy+Math.sin(t)*r,2,2);}}
+    g.strokeStyle='#7a5432';g.lineWidth=18*k;g.lineCap='round';g.beginPath();g.moveTo(...P(0,-150));g.quadraticCurveTo(...P(8,-190),...P(26,-200));g.stroke();
   } else if(st.shape==='ginger'&&st.mode!=='image'){
     // baked cookie with piped royal icing, the way a traditional gingerbread man is decorated
     const k=C/512,P=(x,y)=>[C/2+x*k,C*.52+y*k];g.fillStyle=st.clay;g.fillRect(0,0,C,C);
@@ -977,9 +986,13 @@ function build(){
   if(lathe)for(let y=0;y<N;y++){let xl=-1,xr=-1;for(let x=0;x<N;x++)if(inn[y*N+x]){if(xl<0)xl=x;xr=x;}if(xl<0)continue;const r=(xr-xl+1)/2,cx=(xl+xr)/2;rowC[y]=cx;rowR[y]=r;
     for(let x=xl;x<=xr;x++){const i=y*N+x;if(!inn[i])continue;h[i]=Math.sqrt(Math.max(0,r*r-(x-cx)*(x-cx)))/N*S*.97*Math.min(1,Math.sqrt((d[i]+.5)/4));}}
   if(lathe&&st.shape==='tree'){const h2=h.slice();for(let y=2;y<N-2;y++)for(let x=0;x<N;x++){const i=y*N+x;if(!inn[i])continue;let a=0,c=0;for(let dy=-2;dy<=2;dy++){const j=i+dy*N;if(inn[j]){a+=h2[j];c++;}}h[i]=a/c;}}
-  const thk=lathe?1:st.ball?(st.ballR||1.4)*.98:egg?.25*S*.92:st.shape==='ginger'?TH*1.15:(st.shape!=='word'?TH*2.4:TH);
+  const sculpt=lathe||(st.shape==='grapes'&&!st.ball);
+  if(st.shape==='grapes'&&!st.ball){const k=N/512,R=GRAPE_R*k*1.0;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;if(!inn[i])continue;let best=0;
+    for(const [gx,gy] of GRAPES){const dx=x-(N/2+gx*k),dy=y-(N*.52+gy*k),q=R*R-dx*dx-dy*dy;if(q>best)best=q;}
+    h[i]=Math.max(Math.sqrt(best),R*.18*Math.min(1,(d[i]+.5)/3))/N*S*.9;}}
+  const thk=sculpt?1:st.ball?(st.ballR||1.4)*.98:egg?.25*S*.92:st.shape==='ginger'?TH*1.15:(st.shape!=='word'?TH*2.4:TH);
   if(!innCount)return;
-  if((st.shape!=='word'||st.ball)&&!lathe){const hb=blur(h,3,3);let m2=0;for(let i=0;i<N*N;i++)if(inn[i]){h[i]=hb[i]*.7+h[i]*.3;if(h[i]>m2)m2=h[i];}hmax=m2||hmax;}
+  if((st.shape!=='word'||st.ball)&&!sculpt){const hb=blur(h,3,3);let m2=0;for(let i=0;i<N*N;i++)if(inn[i]){h[i]=hb[i]*.7+h[i]*.3;if(h[i]>m2)m2=h[i];}hmax=m2||hmax;}
   const ring=new Uint8Array(N*N);
   for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const i=y*N+x;if(inn[i])continue;
     for(let dy=-1;dy<=1&&!ring[i];dy++)for(let dx=-1;dx<=1;dx++)if(inn[i+dy*N+dx]){ring[i]=1;break;}}
@@ -990,7 +1003,7 @@ function build(){
     let ox=0,oy=0;
     if(ring[i]){const gx=(bf[i+1]-bf[i-1])/2,gy=(bf[i+N]-bf[i-N])/2,gg=gx*gx+gy*gy;
       if(gg>1e-4){const s=(.5-bf[i])/gg;ox=Math.max(-.9,Math.min(.9,s*gx));oy=Math.max(-.9,Math.min(.9,s*gy));}}
-    if(!lathe&&inn[i]&&slide[i]>0){const gx=d[i+1]-d[i-1],gy=d[i+N]-d[i-N],gl=Math.hypot(gx,gy);if(gl>1e-3){ox-=gx/gl*slide[i];oy-=gy/gl*slide[i];}}
+    if(!sculpt&&inn[i]&&slide[i]>0){const gx=d[i+1]-d[i-1],gy=d[i+N]-d[i-N],gl=Math.hypot(gx,gy);if(gl>1e-3){ox-=gx/gl*slide[i];oy-=gy/gl*slide[i];}}
     map[i]=k++;const X=((x+ox)/N-.5)*S,Y=(.5-(y+oy)/N)*S;
     minX=Math.min(minX,X);maxX=Math.max(maxX,X);minY=Math.min(minY,Y);maxY=Math.max(maxY,Y);
     P.push(X,Y,h[i]*thk);
@@ -1820,6 +1833,7 @@ function renderFrom(){let saved='';try{saved=localStorage.getItem('fs_from')||''
 // ready-made notes, written for three pearls: one piece each, and the meaning only lands with the last one
 // ( ¦ marks where the pearls split)
 const GIFTMSGS={
+ grapes:[["🍇", "Twelve grapes, ¦ twelve wishes, ¦ all for you."], ["🥂", "Here's to ¦ a year ¦ as sweet as you."], ["✨", "See you ¦ on the other side ¦ of midnight."], ["🎆", "New year, ¦ same me, ¦ still your friend."]],
  tree:[["🎄", "This Christmas, ¦ my favourite gift ¦ is you."], ["🎁", "Under the tree, ¦ something soft ¦ waits for you."], ["⛄", "Let it snow. ¦ I'm bringing ¦ the hot cocoa."], ["✨", "All I want ¦ for Christmas ¦ is a hug."]],
  ginger:[["🍪", "Of all the cookies, ¦ you're ¦ my favourite."], ["🧁", "You are ¦ the icing ¦ on my year."], ["☕", "Cocoa and cookies ¦ soon? ¦ My treat."], ["😬", "Warning: ¦ this cookie ¦ bites back."]],
  cake:[["🎂", "Make a wish. ¦ Mine already ¦ came true: you."], ["🥳", "Another year older, ¦ still ¦ my favourite."], ["🎈", "Cake first, ¦ adulting ¦ later."], ["🎁", "Today ¦ the whole world ¦ celebrates you."]],
@@ -2375,7 +2389,9 @@ const BEADCOLS=PEARLS;
 function drawFortune(){let deck=[];try{deck=JSON.parse(localStorage.getItem('fs_deck')||'[]');}catch(e){}deck=deck.filter(i=>i<SECRETS.length);
   if(!deck.length){deck=SECRETS.map((_,i)=>i);for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}}
   const i=deck.shift();try{localStorage.setItem('fs_deck',JSON.stringify(deck));}catch(e){}return SECRETS[i];}
-function newSecret(){const p=st.gift?(st.gift.used=true,st.gift.parts.slice()):drawFortune();secret={parts:p,found:p.map(()=>false),inSlot:p.map(()=>false),beads:[]};
+// the grapes speak about the year ahead
+const NEWYEAR=[['Before the first snow melts,','a door you knocked on','opens.'],['In the new year,','someone you miss','writes first.'],['By spring,','a small habit','changes everything.'],['At midnight,','make one wish','out loud.'],['This year,','the long way round','is worth it.'],['Twelve months from now,','you will be','glad you started.'],['In February,','an old idea','comes back stronger.'],['Somewhere in the year,','a stranger','becomes a friend.']];
+function newSecret(){const p=st.gift?(st.gift.used=true,st.gift.parts.slice()):(st.pick&&st.pick.id==='grapes'?NEWYEAR[Math.floor(Math.random()*NEWYEAR.length)].slice():drawFortune());secret={parts:p,found:p.map(()=>false),inSlot:p.map(()=>false),beads:[]};
   $('#slots').innerHTML=p.map((_,i)=>`<div class="prow"><span class="slot" data-i="${i}" style="--c:${BEADCOLS[i%3]}"></span><span class="ptext" data-p="${i}"></span></div>`).join('');renderSecret();}
 let lastFound=-1;
 const spell=(t,d0)=>{let i=0;return t.split(' ').map(wd=>{const out=`<span style="white-space:nowrap">`+[...wd].map(c=>`<span class="ch" style="animation-delay:${d0+(i++)*45}ms">${c}</span>`).join('')+'</span>';i++;return out;}).join(' ');};
@@ -2516,13 +2532,14 @@ const MENU=[
  {id:'star',name:'Lucky Star',note:'Thick crust',shape:'star',text:'A',layers:5,clay:'#ffd25e',wax:'#fff0bf',ar:'3/4'},
  {id:'ginger',name:'Gingerbread',note:'Iced cookie under a sugar glaze',shape:'ginger',text:'A',layers:3,clay:'#b8733a',wax:'#fff1dc',ar:'1/1',mat:'glaze'},
  {id:'cake',name:'Birthday Cake',note:'Three tiers of frosting',shape:'cake',text:'A',layers:5,clay:'#ffa3c4',wax:'#fff4f6',mat:'glaze',ar:'1/1'},
+ {id:'grapes',name:'12 Grapes',note:'One grape for each month of the new year',shape:'grapes',text:'A',layers:3,clay:'#9a6fd8',wax:'#f7f2ff',ar:'4/5',mat:'glaze',glazeOp:.58},
  {id:'tree',name:'Christmas Tree',note:'Lights under a sugar glaze',shape:'tree',text:'A',layers:3,clay:'#2e9a58',wax:'#e8f7ec',ar:'4/5',mat:'glaze',glazeOp:.62},
  {id:'pebble',name:'River Pebble',note:'10 layers, cracks like a shell',shape:'pebble',text:'A',layers:10,clay:'#6fd6ae',wax:'#f6f1e7',ar:'1/1'},
  {id:'hi',name:'Hi',note:'Bubblegum clay',shape:'word',text:'hi',layers:1,clay:'#79b8ff',wax:'#e5dcff',ar:'1/1'},
  {id:'luck',name:'Luck',note:'For a lucky day',shape:'word',text:'luck',layers:3,clay:'#b48cff',wax:'#f6f1e7',ar:'4/3'},
  {id:'a',name:'Classic A',note:'Thin, crackly wax',shape:'word',text:'A',layers:1,clay:'#ff8fc0',wax:'#f6f1e7',ar:'4/5'}];
 let thumbsDone=false;
-const SECTIONS=[{id:'classics',name:'Classics',sub:'Our signature squishies',items:['heart','pebble','star','a','hi','luck']},{id:'special',name:'Special',sub:'Something surprising inside',items:['egg','slime']},{id:'seasonal',name:'Seasonal',sub:'Holidays and celebrations',tag:'Christmas',items:['tree','ginger','cake']}];
+const SECTIONS=[{id:'classics',name:'Classics',sub:'Our signature squishies',items:['heart','pebble','star','a','hi','luck']},{id:'special',name:'Special',sub:'Something surprising inside',items:['egg','slime']},{id:'seasonal',name:'Seasonal',sub:'Holidays and celebrations',tag:'New Year',items:['grapes','tree','ginger','cake']}];
 function secOrder(){const d=new Date(),m=d.getMonth(),dd=d.getDate(),xmas=(m===10&&dd>=15)||m===11||(m===0&&dd<=6);return xmas?[SECTIONS[2],SECTIONS[0],SECTIONS[1]]:SECTIONS;}
 
 // library covers: touch one and its wax cracks, a few chips drop; let go and it is whole again
