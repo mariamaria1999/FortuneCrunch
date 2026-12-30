@@ -1335,11 +1335,13 @@ const SND={
     notes.forEach(([f,k],i)=>{const d=k*b;for(const [r,a,dur] of [[1,1,1.1],[3,.07,.4],[5.04,.03,.2]]){const o=ac.createOscillator(),g=ac.createGain();o.type=r===1?'triangle':'sine';o.frequency.value=f*r;
       const v=(i===notes.length-1?.08:.06)*a;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(v,t+d+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d+(i===notes.length-1?2:dur));o.connect(g).connect(master);o.start(t+d);o.stop(t+d+2.1);}});
     for(let k=0;k<12;k++){const d=k*b*1.05;for(let j=0;j<3;j++)noise(t+d+j*.018,.02,'bandpass',6500+Math.random()*2500,3,.025,(Math.random()-.5)*.6);}},
-  nybox(){if(!audio())return;const t=ac.currentTime+.05,b=.3,C=1047,F=1397,G=1568,A=1760,Ch=2093,D=2349;
-    const notes=[[C,0],[F,1],[F,2.5],[F,3],[A,4],[G,5],[F,6.5],[G,7],[A,8],[F,9],[F,10.5],[A,11],[Ch,12],[D,13]];
-    notes.forEach(([f,k],i)=>{const d=k*b,last=i===notes.length-1;for(const [r,a,dur] of [[1,1,1.2],[3,.07,.4],[5.04,.03,.2]]){const o=ac.createOscillator(),g=ac.createGain();o.type=r===1?'triangle':'sine';o.frequency.value=f*r;
-      const v=(last?.075:.06)*a;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(v,t+d+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d+(last?2.4:dur));o.connect(g).connect(master);o.start(t+d);o.stop(t+d+2.5);}
-      noise(t+d,.004,'highpass',5000,1,.02,0);});},
+  nybox(){if(!audio())return;const t=ac.currentTime+.05,nf=n=>440*Math.pow(2,(n-69)/12);
+    /* a carillon peal: bells rung down the scale, a little change, then all of them together */
+    const ring=(t0,f,v,dur)=>{for(const [r,g] of [[.5,.4],[1,1],[1.19,.35],[1.5,.3],[2,.35],[2.52,.18],[3,.12]]){const o=ac.createOscillator(),gn=ac.createGain();o.type='sine';o.frequency.value=f*r;
+      gn.gain.setValueAtTime(.0001,t0);gn.gain.exponentialRampToValueAtTime(v*g,t0+.004);gn.gain.exponentialRampToValueAtTime(.0001,t0+Math.min(dur,3.2/(1.2+r*.9)*2));o.connect(gn).connect(master);o.start(t0);o.stop(t0+dur+.05);}};
+    const order=[84,83,81,79,77,76,74,72,84,81,83,79,81,77,79,76,72,76,79,84];
+    order.forEach((n,i)=>ring(t+i*.22,nf(n),.03,2.5));
+    for(const n of [72,76,79,84])ring(t+order.length*.22+.1,nf(n),.026,3.2);},
   musicbox(){if(!audio())return;const t=ac.currentTime+.05;
     [[1568,0],[1319,.32],[1175,.64],[1047,.96],[1319,1.36]].forEach(([f,d],i)=>{for(const [r,a,dur] of [[1,1,1.5],[3,.07,.5],[5.04,.03,.25]]){const o=ac.createOscillator(),g=ac.createGain();o.type=r===1?'triangle':'sine';o.frequency.value=f*r;
       const v=(i===4?.05:.07)*a;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(v,t+d+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d+dur);o.connect(g).connect(master);o.start(t+d);o.stop(t+d+dur+.05);}
