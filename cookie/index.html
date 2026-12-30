@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fortune Cookie · Fortune Crunch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Josefin+Sans:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f6;--panel:#fff;--ink:#1f2233;--muted:#5d6378;--line:#d9deea;--body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body)}
+body{min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:20px max(16px,env(safe-area-inset-left)) 24px}
+header{width:100%;max-width:760px;display:flex;align-items:center;justify-content:space-between}
+h1{margin:0;font:700 26px/1 'Josefin Sans',var(--body);letter-spacing:-.01em}
+h1 a{color:inherit;text-decoration:none}
+.back{font:500 14px var(--body);color:var(--muted);text-decoration:none;padding:8px 14px;border-radius:999px;background:var(--panel)}
+.stage{position:relative;width:100%;max-width:760px;aspect-ratio:4/3.2;margin-top:16px;border-radius:28px;overflow:hidden;background:linear-gradient(#e8ebf3 55%,#ccd2e0);touch-action:manipulation;cursor:pointer}
+@media (max-width:760px){.stage{aspect-ratio:3/4}}
+.stage canvas{display:block;width:100%;height:100%}
+.hint{position:absolute;left:0;right:0;bottom:22px;text-align:center;font:15px var(--body);color:var(--muted);pointer-events:none;transition:opacity .4s}
+.slip{position:absolute;left:50%;top:50%;width:min(86%,460px);transform:translate(-50%,-50%) rotate(-2deg) scaleX(.06);opacity:0;background:#fffdf7;border-radius:3px;box-shadow:0 14px 34px rgba(40,30,20,.18);padding:22px 26px 18px;text-align:center;pointer-events:none;transition:transform .7s cubic-bezier(.2,.9,.25,1.15),opacity .3s}
+.slip.on{opacity:1;transform:translate(-50%,-50%) rotate(-2deg) scaleX(1)}
+.slip p{margin:0;font:500 19px/1.45 var(--body);text-wrap:balance}
+.slip .lucky{margin-top:12px;font:600 11px/1 'Josefin Sans',var(--body);letter-spacing:.14em;color:#b07a3a}
+.again{margin-top:16px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:600 15px var(--body);padding:13px 24px;cursor:pointer;visibility:hidden}
+.again.on{visibility:visible}
+</style></head><body>
+<header><h1><a href="/">Fortune Crunch.</a></h1><a class="back" href="/">Squishies</a></header>
+<div class="stage" id="stage"><div class="hint" id="hint">Tap to break the cookie</div>
+  <div class="slip" id="slip"><p id="fort"></p><div class="lucky" id="lucky"></div></div></div>
+<button class="again" id="again">Another cookie</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const FORTUNES=[
+"A small risk today opens a big door tomorrow.","Someone is thinking of you right now.","Your next good idea will arrive in the shower.","Say yes to the next invitation.","The answer you need is in a conversation you haven't had yet.","A pleasant surprise is waiting in your mailbox.","You are closer than you think.","Good news travels to you this week.","An old friend will make you laugh soon.","Trust the plan you made when you were calm.","Your kindness will come back to you twice.","The best part of your year hasn't happened yet.","A stranger will remember your smile.","Today is a good day to start the thing you keep postponing.","Luck favours the one who shows up.","You will find what you lost in an unexpected place.","Patience now, celebration later.","Your hard work is about to be noticed.","Take the scenic route.","A new hobby will bring you a new friend.","Eat the dessert.","You already know what to do.","Something you planted long ago is about to bloom.","Your future self says thank you.","A cosy evening fixes more than you think.","Call the person you just thought of.","Small steps, every day, add up to a mountain.","You will soon be somewhere you've never been.","The universe likes your style.","An unexpected compliment is coming your way.","Done is better than perfect.","Rest is productive too.","You will laugh until it hurts this month.","Your curiosity will lead you somewhere good.","A door closes so a better one can open.","Someone admires you quietly.","Money comes to those who count it kindly.","You are the plot twist.","Good things take time. Great things take a cookie.","Follow the smell of fresh bread.","Your next adventure starts with a single message.","What you seek is also seeking you.","Be the reason someone smiles today.","A lucky number will follow you all week.","Your instincts are right this time.","The stars approve of your next decision.","Wear the outfit you've been saving.","You will hear a song that changes your mood.","A warm drink and a good book are in your future.","Today, the coffee will be perfect.","You will make someone's day without knowing it.","Bold moves look good on you.","The weekend will be better than planned.","Let go of one thing, and gain two.","Someone will ask for your advice and take it.","You will be on time for everything today.","Your plants will thrive.","Expect a sunny surprise.","A message you've been waiting for is on its way.","Joy is hiding in an ordinary moment.","This cookie is the first of many good signs.","Fortune favours the curious.","Your laugh is contagious. Use it often.","A long walk will solve a short problem.","Help is closer than it looks.","Life is short. Break more cookies."];
+const $=s=>document.querySelector(s),stage=$('#stage');
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;stage.prepend(R.domElement);
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,50);
+sc.add(new THREE.HemisphereLight(0xffffff,0xc8cbe0,.8));const sun=new THREE.DirectionalLight(0xfff1dc,1.1);sun.position.set(2.5,4.5,3);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=6;Object.assign(sun.shadow.camera,{left:-3,right:3,top:3,bottom:-3});sc.add(sun);
+const fl=new THREE.DirectionalLight(0xdfe6ff,.35);fl.position.set(-3,2,-1);sc.add(fl);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.ShadowMaterial({opacity:.16}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;sc.add(floor);
+// baked biscuit texture, darker at the rim
+const cv=document.createElement('canvas');cv.width=cv.height=512;{const g=cv.getContext('2d'),gr=g.createRadialGradient(256,256,25,256,256,256);gr.addColorStop(0,'#f6d48e');gr.addColorStop(.68,'#ebb767');gr.addColorStop(.92,'#d39242');gr.addColorStop(1,'#a8682a');g.fillStyle=gr;g.fillRect(0,0,512,512);
+  for(let i=0;i<9000;i++){g.fillStyle=`rgba(${Math.random()<.5?'120,60,10':'255,235,190'},${Math.random()*.08})`;g.fillRect(Math.random()*512,Math.random()*512,2,2);}}
+const tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;
+const mat=new THREE.MeshStandardMaterial({map:tex,roughness:.6,side:THREE.DoubleSide});
+// a fortune cookie: a disc folded in half, then its crease bent so the corners meet
+const N=80,K=2.4,PHI=1.2;
+function place(x,y){const s=y>=0?1:-1,a=Math.abs(y),ang=x*K,r=1/K,cx=r*Math.sin(ang),cy=r*Math.cos(ang)-r,nx=Math.sin(ang),ny=Math.cos(ang),ph=PHI*(1-.25*x*x),rad=a*Math.cos(ph),side=a*Math.sin(ph)*(1+.25*(1-x*x));return [cx+nx*rad,cy+ny*rad,s*side];}
+function half(sgn){const pos=[],uv=[],idx=[],M=N/2;
+  for(let j=0;j<=N;j++)for(let i=0;i<=M;i++){const u=sgn*(i/M),v=j/N*2-1,x=u,y=v*Math.sqrt(Math.max(0,1-u*u));pos.push(...place(x,y));uv.push((x+1)/2,(y+1)/2);}
+  for(let j=0;j<N;j++)for(let i=0;i<M;i++){const a=j*(M+1)+i,b=a+1,c=a+M+1,d=c+1;if(sgn>0)idx.push(a,c,b,b,c,d);else idx.push(a,b,c,b,d,c);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  const m=new THREE.Mesh(g,mat);m.castShadow=true;return m;}
+const cookie=new THREE.Group(),L=half(-1),Rt=half(1);cookie.add(L,Rt);sc.add(cookie);
+const crumbs=[];const crumbG=new THREE.DodecahedronGeometry(.035,0);
+let st='whole',t0=0,wob=0;
+function reset(){st='whole';L.position.set(0,0,0);Rt.position.set(0,0,0);L.rotation.set(0,0,0);Rt.rotation.set(0,0,0);for(const c of crumbs)sc.remove(c.m);crumbs.length=0;
+  cookie.position.set(0,1.15,0);cookie.rotation.set(.3,1.57,0);cookie.scale.setScalar(.001);t0=performance.now();
+  $('#slip').classList.remove('on');$('#again').classList.remove('on');$('#hint').style.opacity=1;}
+// sound: a short dry crunch
+let ac=null;function crunch(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;
+  for(let k=0;k<7;k++){const len=.03+Math.random()*.05,b=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
+    const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=1500+Math.random()*2500;f.Q.value=.9;g.gain.value=.5;s.connect(f).connect(g).connect(ac.destination);s.start(t+k*.025+Math.random()*.02);}}catch(e){}}
+function breakIt(){if(st!=='whole')return;st='broken';t0=performance.now();crunch();try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+  $('#hint').style.opacity=0;
+  for(let i=0;i<14;i++){const m=new THREE.Mesh(crumbG,mat);m.castShadow=true;m.position.set((Math.random()-.5)*.2,1.15,(Math.random()-.5)*.2);m.scale.setScalar(.6+Math.random());sc.add(m);crumbs.push({m,v:new THREE.Vector3((Math.random()-.5)*2.2,1+Math.random()*1.5,(Math.random()-.5)*2.2)});}
+  $('#fort').textContent=FORTUNES[Math.floor(Math.random()*FORTUNES.length)];
+  const n=new Set();while(n.size<6)n.add(1+Math.floor(Math.random()*49));$('#lucky').textContent='LUCKY NUMBERS  '+[...n].join('  ');
+  setTimeout(()=>{$('#slip').classList.add('on');},450);setTimeout(()=>$('#again').classList.add('on'),1100);}
+stage.addEventListener('pointerdown',breakIt);$('#again').addEventListener('click',reset);
+function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?44:32;cam.updateProjectionMatrix();cam.position.set(0,2.2,w<h?5.6:6.2);cam.lookAt(0,.75,0);}
+addEventListener('resize',size);size();reset();
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const k=(now-t0)/1000;
+  if(st==='whole'){const e=Math.min(1,k/.6);cookie.scale.setScalar(.001+(1-Math.pow(1-e,3))*1.0);cookie.position.y=1.15+Math.sin(now/900)*.04;cookie.rotation.y=1.57+Math.sin(now/1600)*.25;}
+  else{const e=Math.min(1,k/.5),o=1-Math.pow(1-e,3);L.position.x=-.35*o;Rt.position.x=.35*o;L.rotation.z=.55*o;Rt.rotation.z=-.55*o;L.position.y=Rt.position.y=-.15*o;
+    for(const c of crumbs){c.v.y-=6*dt;c.m.position.addScaledVector(c.v,dt);if(c.m.position.y<.03){c.m.position.y=.03;c.v.multiplyScalar(.4);c.v.y=Math.abs(c.v.y)*.3;}c.m.rotation.x+=dt*4;}}
+  R.render(sc,cam);requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+</script></body></html>
