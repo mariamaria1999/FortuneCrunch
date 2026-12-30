@@ -1406,10 +1406,12 @@ const PLAZA={on:false,src:null,g:null,bands:[],t:0,
   stop(){if(!this.on)return;this.on=false;clearTimeout(this.t);const g=this.g,src=this.src;try{g.gain.setTargetAtTime(.0001,ac.currentTime,.6);setTimeout(()=>{try{src.stop();}catch(e){}},3000);}catch(e){}},
   cheer(){if(!audio())return;const t=ac.currentTime;for(const [f,q,gg] of [[600,.8,.16],[1300,1,.12],[2400,1.2,.05]])noise(t,3.2,'bandpass',f,q,gg,(Math.random()-.5)*.6);
     for(let i=0;i<5;i++){const o=ac.createOscillator(),gn=ac.createGain(),t0=t+.3+Math.random()*1.5;o.frequency.setValueAtTime(1100+Math.random()*600,t0);o.frequency.exponentialRampToValueAtTime(2200+Math.random()*900,t0+.5);gn.gain.setValueAtTime(.0001,t0);gn.gain.exponentialRampToValueAtTime(.012,t0+.06);gn.gain.exponentialRampToValueAtTime(.0001,t0+.6);o.connect(gn).connect(master);o.start(t0);o.stop(t0+.65);}},
-  boom(){if(!audio())return;const t=ac.currentTime;
-    {const o=ac.createOscillator(),gn=ac.createGain();o.type='sine';o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(42,t+.5);gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(.12,t+.02);gn.gain.exponentialRampToValueAtTime(.0001,t+.7);o.connect(gn).connect(master);o.start(t);o.stop(t+.75);}
-    noise(t,.35,'lowpass',160,.7,.06,(Math.random()-.5)*.6);
-    for(let i=0;i<6;i++){const t0=t+.25+Math.random()*.7,o=ac.createOscillator(),gn=ac.createGain();o.type='sine';o.frequency.value=1800+Math.random()*1600;gn.gain.setValueAtTime(.0001,t0);gn.gain.exponentialRampToValueAtTime(.006,t0+.01);gn.gain.exponentialRampToValueAtTime(.0001,t0+.5);o.connect(gn).connect(master);o.start(t0);o.stop(t0+.55);}}};
+  boom(){if(!audio())return;const t=ac.currentTime,pan=(Math.random()-.5)*.7;
+    /* one deep bang that rolls off like an echo over rooftops: no crackle, no hiss */
+    for(const [d,g] of [[0,1],[.22,.35],[.5,.15]]){const t0=t+d;
+      const o=ac.createOscillator(),gn=ac.createGain();o.type='sine';o.frequency.setValueAtTime(120,t0);o.frequency.exponentialRampToValueAtTime(38,t0+.35);
+      gn.gain.setValueAtTime(.0001,t0);gn.gain.exponentialRampToValueAtTime(.2*g,t0+.008);gn.gain.exponentialRampToValueAtTime(.0001,t0+.9);o.connect(gn).connect(master);o.start(t0);o.stop(t0+.95);
+      noise(t0,.06,'lowpass',420,.5,.07*g,pan);}}};
 const ICE={tink(v=1){if(!audio())return;const t=ac.currentTime;for(let i=0;i<3+Math.floor(Math.random()*4);i++)noise(t+Math.random()*.08,.006+Math.random()*.01,'bandpass',4200+Math.random()*4000,18,.06*v,(Math.random()-.5));}};
 for(const k of ['snow','squish','crunch','creak','flake','land']){const orig=SND[k];
   SND[k]=function(v){const m=(typeof matKind==='function')?matKind():'';
@@ -1549,7 +1551,7 @@ function readToday(){try{const v=(localStorage.getItem('fs_fday')||'').split('|'
 function usedToday(){return readToday()>=PER_DAY;}
 function markUsedToday(){const n=readToday()+1;try{localStorage.setItem('fs_fday',todayKey()+'|'+n);}catch(e){}return n;}
 function untilTomorrow(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),min=Math.max(1,Math.round((m-n)/60000)),h=Math.floor(min/60);return h?h+'h '+(min%60)+'m':min+'m';}
-function fortuneOn(){return !!st.gift||(st.fortune!==false&&!usedToday());}
+function fortuneOn(){if(st.pick&&st.pick.id==='grapes'&&!st.ball)return !!st.gift;return !!st.gift||(st.fortune!==false&&!usedToday());}
 // a gift's pearls carry the sender's words, not a fortune: hide the fortune switch and show 'Fortune' hollow
 function giftUI(){const g=!!st.gift;$('#fortBtn').setAttribute('aria-pressed',g?false:fortuneOn());$('#brand').classList.toggle('fortoff',g||!fortuneOn());}
 function setFortune(on){st.fortune=on;try{localStorage.setItem('scr_fortune',on?'1':'0');}catch(e){}$('#fortBtn').setAttribute('aria-pressed',on);giftUI();
@@ -2319,7 +2321,7 @@ let slip=null;
 const paperMat=new T3.MeshStandardMaterial({color:lin('#fbf3df'),roughness:.75}),bandMat=new T3.MeshStandardMaterial({color:lin('#e0473a'),roughness:.5});
 const strandMat=new T3.MeshStandardMaterial({roughness:.85}),unitCyl=new T3.CylinderGeometry(1,1,1,8,1,true);
 function newSlip(){const p=SECRETS[Math.floor(Math.random()*SECRETS.length)];slip={text:p.join(' '),state:'hidden',t:0,pull:0,auto:false};}
-function placeSlip(){
+function placeSlip(){if(st.pick&&st.pick.id==='grapes'&&!st.gift&&!st.ball)return;
   if(!slip||!cgeo||slip.state==='read')return;if(slip.mesh&&slip.mesh.parent)slip.mesh.parent.remove(slip.mesh);
   const pos=cgeo.getAttribute('position').array,nrm=cgeo.getAttribute('normal').array;let my=0;for(let i=0;i<KV;i++)my+=pos[i*3+1];my/=KV;
   let best=-1,bs=-1;for(let k=0;k<700;k++){const i=Math.floor(Math.random()*KV);if(z0[i]<=.001)continue;const sc=pos[i*3+2]*(1-Math.min(.8,Math.abs(pos[i*3+1]-my)*.5))*(.85+Math.random()*.3);if(sc>bs){bs=sc;best=i;}}
@@ -2475,7 +2477,7 @@ const UVA_WISH=['Cosy Sunday, zero plans',"Flowers you didn't expect",'€20 in 
 const UVA_MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 function uvaMode(){return !!(st.pick&&st.pick.id==='grapes'&&!st.gift&&!st.ball&&UVA.of);}
 function waxAllGone(){return false;}
-function renderUvaDots(){const el=$('#uvaDots');if(!el)return;const on=!!(st.pick&&st.pick.id==='grapes'&&!st.gift);el.hidden=!on;$('#stage').classList.toggle('uvas',on);
+function renderUvaDots(){const el=$('#uvaDots');if(!el)return;const on=!!(st.pick&&st.pick.id==='grapes'&&!st.gift);el.hidden=true;$('#stage').classList.toggle('uvas',on);const fb=$('#fortBtn');if(fb)fb.style.visibility=on?'hidden':'';
   if(on)el.innerHTML=UVA_MON.map((m,i)=>`<i class="${i<UVA.n?'on':''}" title="${m}"></i>`).join('');}
 function uvaCenters(){if(UVA.cent)return UVA.cent;const pos=cgeo.getAttribute('position').array,c=GRAPES.map(()=>({x:0,y:0,n:0,v:-1,z:0}));
   for(let i=0;i<KV;i++){const g=UVA.of[i];if(g<0)continue;const o=c[g];o.x+=pos[i*3];o.y+=pos[i*3+1];o.n++;if(z0[i]>o.z){o.z=z0[i];o.v=i;}}
