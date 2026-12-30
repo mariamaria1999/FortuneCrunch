@@ -1406,12 +1406,16 @@ const PLAZA={on:false,src:null,g:null,bands:[],t:0,
   stop(){if(!this.on)return;this.on=false;clearTimeout(this.t);const g=this.g,src=this.src;try{g.gain.setTargetAtTime(.0001,ac.currentTime,.6);setTimeout(()=>{try{src.stop();}catch(e){}},3000);}catch(e){}},
   cheer(){if(!audio())return;const t=ac.currentTime;for(const [f,q,gg] of [[600,.8,.16],[1300,1,.12],[2400,1.2,.05]])noise(t,3.2,'bandpass',f,q,gg,(Math.random()-.5)*.6);
     for(let i=0;i<5;i++){const o=ac.createOscillator(),gn=ac.createGain(),t0=t+.3+Math.random()*1.5;o.frequency.setValueAtTime(1100+Math.random()*600,t0);o.frequency.exponentialRampToValueAtTime(2200+Math.random()*900,t0+.5);gn.gain.setValueAtTime(.0001,t0);gn.gain.exponentialRampToValueAtTime(.012,t0+.06);gn.gain.exponentialRampToValueAtTime(.0001,t0+.6);o.connect(gn).connect(master);o.start(t0);o.stop(t0+.65);}},
-  boom(){if(!audio())return;const t=ac.currentTime,pan=(Math.random()-.5)*.7;
-    /* one deep bang that rolls off like an echo over rooftops: no crackle, no hiss */
-    for(const [d,g] of [[0,1],[.22,.35],[.5,.15]]){const t0=t+d;
-      const o=ac.createOscillator(),gn=ac.createGain();o.type='sine';o.frequency.setValueAtTime(120,t0);o.frequency.exponentialRampToValueAtTime(38,t0+.35);
-      gn.gain.setValueAtTime(.0001,t0);gn.gain.exponentialRampToValueAtTime(.2*g,t0+.008);gn.gain.exponentialRampToValueAtTime(.0001,t0+.9);o.connect(gn).connect(master);o.start(t0);o.stop(t0+.95);
-      noise(t0,.06,'lowpass',420,.5,.07*g,pan);}}};
+  whistle(){if(!audio())return;const t=ac.currentTime,o=ac.createOscillator(),gn=ac.createGain(),f0=700+Math.random()*200;
+    /* the rocket going up: a thin rising whistle */
+    o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*2.6,t+.72);
+    gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(.025,t+.12);gn.gain.setValueAtTime(.025,t+.55);gn.gain.exponentialRampToValueAtTime(.0001,t+.74);o.connect(gn).connect(master);o.start(t);o.stop(t+.78);},
+  boom(v=1){if(!audio())return;const t=ac.currentTime,pan=(Math.random()-.5)*.7;
+    /* the bang: a sharp crack with a deep body, then two softer echoes */
+    for(const [d,g] of [[0,1],[.24,.3],[.55,.12]]){const t0=t+d;
+      noise(t0,.18,'lowpass',d?900:2600,.6,.16*g*v,pan);
+      const o=ac.createOscillator(),gn=ac.createGain();o.type='sine';o.frequency.setValueAtTime(140,t0);o.frequency.exponentialRampToValueAtTime(45,t0+.3);
+      gn.gain.setValueAtTime(.0001,t0);gn.gain.exponentialRampToValueAtTime(.22*g*v,t0+.005);gn.gain.exponentialRampToValueAtTime(.0001,t0+.7);o.connect(gn).connect(master);o.start(t0);o.stop(t0+.75);}}};
 const ICE={tink(v=1){if(!audio())return;const t=ac.currentTime;for(let i=0;i<3+Math.floor(Math.random()*4);i++)noise(t+Math.random()*.08,.006+Math.random()*.01,'bandpass',4200+Math.random()*4000,18,.06*v,(Math.random()-.5));}};
 for(const k of ['snow','squish','crunch','creak','flake','land']){const orig=SND[k];
   SND[k]=function(v){const m=(typeof matKind==='function')?matKind():'';
@@ -2464,11 +2468,11 @@ function nyBurst(x,y){const bg=$('#nyBg');if(!bg||!$('#stage').classList.contain
   for(let i=0;i<n;i++){const e=document.createElement('i');e.className='fw';const a=i/n*6.283+Math.random()*.2,d=40+Math.random()*34;
     e.style.left=x+'px';e.style.top=y+'px';e.style.setProperty('--c',i%5?c:'#ffd36e');e.style.setProperty('--dx',Math.cos(a)*d+'px');e.style.setProperty('--dy',Math.sin(a)*d+'px');bg.appendChild(e);setTimeout(()=>e.remove(),1400);}}
 function nyFinale(){const fx=$('#nyFx');if(!fx)return;const r=fx.getBoundingClientRect();const cols=['#f5b82e','#ef6aa0','#8f6bd6','#2fbf95','#ff8a3d','#5fb3ff'];
-  for(let k=0;k<12;k++)setTimeout(()=>{const x=r.width*(.12+Math.random()*.76),y=r.height*(.1+Math.random()*.5),c=cols[k%cols.length],n=34,big=90+Math.random()*70;
-    try{PLAZA.boom();}catch(e){}
+  for(let k=0;k<9;k++){const launch=k*420+Math.random()*120;if(k%2===0)setTimeout(()=>{try{PLAZA.whistle();}catch(e){}},launch);setTimeout(()=>{const x=r.width*(.12+Math.random()*.76),y=r.height*(.1+Math.random()*.5),c=cols[k%cols.length],n=34,big=90+Math.random()*70;
+    try{PLAZA.boom(k%2===0?1:.6);}catch(e){}
     for(let i=0;i<n;i++){const e=document.createElement('i');const a=i/n*6.283+Math.random()*.15,dot=i%3===2,d=big*(dot?.5+Math.random()*.4:.8+Math.random()*.3);e.className=dot?'fw fws':'fw fwb';e.style.setProperty('--r',(a*57.3+90)+'deg');
       e.style.left=x+'px';e.style.top=y+'px';e.style.setProperty('--c',i%6?c:'#fff3c4');e.style.setProperty('--dx',Math.cos(a)*d+'px');e.style.setProperty('--dy',Math.sin(a)*d+'px');fx.appendChild(e);setTimeout(()=>e.remove(),1900);}
-  },k*260+Math.random()*120);}
+  },launch+(k%2===0?750:0));}}
 function nyLoop(){clearTimeout(nyT);if(!$('#stage').classList.contains('ny'))return;if(!document.hidden&&!browsing)nyBurst();nyT=setTimeout(nyLoop,3500+Math.random()*4000);}
 /* ---------- Uvas de la Suerte: hold a grape until it bursts; each one is a wish for the next month ---------- */
 document.addEventListener('visibilitychange',()=>{if(document.hidden)PLAZA.stop();});
