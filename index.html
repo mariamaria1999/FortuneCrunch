@@ -1411,7 +1411,6 @@ const ICE={tink(v=1){if(!audio())return;const t=ac.currentTime;for(let i=0;i<3+M
 for(const k of ['snow','squish','crunch','creak','flake','land']){const orig=SND[k];
   SND[k]=function(v){const m=(typeof matKind==='function')?matKind():'';
     if(m==='slime'){SLIME.tick(Math.min(1.2,(v||1)));return;}
-    if(m==='water'&&!st.ball){if(k==='squish'){WATER.squelch(v||1);return;}if(k==='snow'){if(Math.random()<.18)WATER.drip(v||1);if(!waxAllGone())return;}}
     if(m==='ice'&&(k==='crunch'||k==='flake')&&Math.random()<.7)ICE.tink(v||1);
     if(st.fuzzy&&(k==='crunch'||k==='flake'||k==='creak')){const a2=[...arguments];a2[0]=(v||1)*.5;return orig.apply(SND,a2);}
     return orig.apply(SND,arguments);};}
@@ -2479,14 +2478,12 @@ function uvaCenters(){if(UVA.cent)return UVA.cent;const pos=cgeo.getAttribute('p
   for(let i=0;i<KV;i++){const g=UVA.of[i];if(g<0)continue;const o=c[g];o.x+=pos[i*3];o.y+=pos[i*3+1];o.n++;if(z0[i]>o.z){o.z=z0[i];o.v=i;}}
   for(const o of c)if(o.n){o.x/=o.n;o.y/=o.n;}return UVA.cent=c;}
 function stepUvas(now){
-  if(!PLAZA.on&&ac&&ac.state==='running'&&!browsing&&!document.hidden)PLAZA.start();
   if(!pressing||target||flat.active||UVA.n>=12){UVA.hold=null;return;}
   const c=uvaCenters();let g=-1,bd=1e9;c.forEach((o,i)=>{if(!o.n||UVA.popped.includes(i))return;const d=Math.hypot(o.x-PRESS.x,o.y-PRESS.y);if(d<bd){bd=d;g=i;}});
   if(g<0||waxOver(c[g].v)){UVA.hold=null;return;}
   if(!UVA.hold||UVA.hold.g!==g)UVA.hold={g,t:now};
   const k=(now-UVA.hold.t)/1100;
   if(letter){letter.position.x=(Math.random()-.5)*.008*Math.min(1,k);}
-  if(k>.25&&Math.random()<.06)WATER.squelch(.5);
   if(k>=1){UVA.hold=null;popUva(g);}}
 function popUva(g){
   const c=uvaCenters()[g],pos=cgeo.getAttribute('position').array;UVA.popped.push(g);const m=UVA.n++;
@@ -2498,7 +2495,6 @@ function popUva(g){
   const before=flakes.length;burst(p,26,1.5,juiceMats[col]);for(let i=before;i<flakes.length;i++){flakes[i].mesh.geometry=dropGeo;flakes[i].mesh.scale.setScalar(.5+Math.random()*1.2);}
   WATER.bell(1);try{navigator.vibrate&&navigator.vibrate([8,20,25])}catch(e){}
   uvaTag(p,m);renderUvaDots();
-  if(UVA.n>=12){PLAZA.cheer();}
   if(UVA.n>=12)setTimeout(()=>{if(uvaMode()||st.pick.id==='grapes')showEnding();},2300);}
 function uvaTag(p,m){const w=letter.localToWorld(p.clone()).project(camera),sr=$('#stage').getBoundingClientRect(),cr=cv.getBoundingClientRect();
   const el=document.createElement('div');el.className='uvatag';el.innerHTML=`<b>${UVA_MON[m]}</b><span>${UVA_WISH[m]}</span>`;
