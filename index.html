@@ -2450,7 +2450,7 @@ function nyFinale(){const fx=$('#nyFx');if(!fx)return;const r=fx.getBoundingClie
 function nyLoop(){clearTimeout(nyT);if(!$('#stage').classList.contains('ny'))return;if(!document.hidden&&!browsing)nyBurst();nyT=setTimeout(nyLoop,3500+Math.random()*4000);}
 /* ---------- Uvas de la Suerte: hold a grape until it bursts; each one is a wish for the next month ---------- */
 var UVA={of:null,cent:null,popped:[],hold:null,n:0};
-const UVA_WISH=['Read 2 books','Cook 1 new recipe','Run 3 times','Call an old friend','Take 1 trip somewhere new','Swim outdoors once','Spend 1 whole day offline','Watch 3 sunsets','Learn 10 words in a new language','Visit 1 museum','Write 1 letter by hand','Make a gift for someone'];
+const UVA_WISH=['Two good books','A surprise dinner','Three happy runs','An old friend calls','A picnic in the sun','First sea swim','A whole week off','Best sunset yet','A well-earned raise','One new city','A handwritten letter','Everyone at one table'];
 const UVA_MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 function uvaMode(){return !!(st.pick&&st.pick.id==='grapes'&&!st.gift&&!st.ball&&UVA.of);}
 function waxAllGone(){return false;}
