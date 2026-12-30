@@ -37,26 +37,29 @@ sc.add(new THREE.HemisphereLight(0xffffff,0xc8cbe0,.8));const sun=new THREE.Dire
 const fl=new THREE.DirectionalLight(0xdfe6ff,.35);fl.position.set(-3,2,-1);sc.add(fl);
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.ShadowMaterial({opacity:.16}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;sc.add(floor);
 // baked biscuit texture, darker at the rim
-const cv=document.createElement('canvas');cv.width=cv.height=512;{const g=cv.getContext('2d'),gr=g.createRadialGradient(256,256,25,256,256,256);gr.addColorStop(0,'#f6d48e');gr.addColorStop(.68,'#ebb767');gr.addColorStop(.92,'#d39242');gr.addColorStop(1,'#a8682a');g.fillStyle=gr;g.fillRect(0,0,512,512);
+const cv=document.createElement('canvas');cv.width=cv.height=512;{const g=cv.getContext('2d'),gr=g.createRadialGradient(256,256,25,256,256,256);gr.addColorStop(0,'#e4c391');gr.addColorStop(.7,'#d9b07a');gr.addColorStop(.93,'#c99a60');gr.addColorStop(1,'#b5864c');g.fillStyle=gr;g.fillRect(0,0,512,512);
   for(let i=0;i<9000;i++){g.fillStyle=`rgba(${Math.random()<.5?'120,60,10':'255,235,190'},${Math.random()*.08})`;g.fillRect(Math.random()*512,Math.random()*512,2,2);}}
 const tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;
-const mat=new THREE.MeshStandardMaterial({map:tex,roughness:.6,side:THREE.DoubleSide});
-// a fortune cookie: a disc folded in half, its crease pushed up in the middle so the two cheeks bulge and the corners droop into horns
-const N=80,B=.8,CL=.45,GAP=.22,DR=.4;
-function place(x,y){const sg=y>=0?1:-1,a=Math.abs(y),ym=Math.sqrt(Math.max(1e-4,1-x*x)),t=a/ym,ax=Math.abs(x),sx=Math.sign(x)||1;
-  const Y=a+CL*Math.pow(1-ax,1.5)*(1-t*.85)-DR*ax*ax*(1-t);
-  const Z=sg*GAP*Math.sin(Math.PI*Math.min(1,t*1.1))*(1-.5*ax)+sg*.03-ax*Math.sin(B)*(.9+.3*t);
-  return [sx*ax*Math.cos(B)*(1+.25*t),Y,Z];}
+const mat=new THREE.MeshStandardMaterial({map:tex,roughness:.82,side:THREE.DoubleSide});
+// a fortune cookie, built the way it is made: a disc folded into a taco (crease on top, layers puffed apart),
+// then each half swung round the middle so the crease pinches in and the two cheeks face each other
+const N=80,TH=.9,GP=.28,PC=.1,WZ=.35,AX=new THREE.Vector3(0,-1,0);
+function rot(p,ax,an){const c=Math.cos(an),s=Math.sin(an),d=ax.dot(p);return p.clone().multiplyScalar(c).add(new THREE.Vector3().crossVectors(ax,p).multiplyScalar(s)).add(ax.clone().multiplyScalar(d*(1-c)));}
+function place(x,y){const sg=y>=0?1:-1,ym=Math.sqrt(Math.max(1e-4,1-x*x)),a=Math.abs(y),t=a/ym,sx=x>=0?1:-1;
+  let p=new THREE.Vector3(x,-a-PC*Math.exp(-x*x/.04)*(1-t)*(1-t),sg*(GP*Math.sin(Math.PI*Math.min(1,t*1.05))+.012+.03*t));
+  return rot(p,AX,-sx*TH*Math.tanh(Math.abs(x)/WZ)).toArray();}
 function half(sgn){const pos=[],uv=[],idx=[],M=N/2;
   for(let j=0;j<=N;j++)for(let i=0;i<=M;i++){const u=sgn*(i/M),v=j/N*2-1,x=u,y=v*Math.sqrt(Math.max(0,1-u*u));pos.push(...place(x,y));uv.push((x+1)/2,(y+1)/2);}
   for(let j=0;j<N;j++)for(let i=0;i<M;i++){const a=j*(M+1)+i,b=a+1,c=a+M+1,d=c+1;if(sgn>0)idx.push(a,c,b,b,c,d);else idx.push(a,b,c,b,d,c);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const m=new THREE.Mesh(g,mat);m.castShadow=true;return m;}
 const cookie=new THREE.Group(),L=half(-1),Rt=half(1);cookie.add(L,Rt);sc.add(cookie);
+{const bb=new THREE.Box3().setFromObject(cookie),c=bb.getCenter(new THREE.Vector3());for(const h of [L,Rt]){h.geometry.translate(-c.x,-bb.max.y,-c.z);}}
+const RY=+(new URLSearchParams(location.search).get('ry')||.8);
 const crumbs=[];const crumbG=new THREE.DodecahedronGeometry(.035,0);
 let st='whole',t0=0,wob=0,bend=0,drag=null,lastTick=0;
 function reset(){st='whole';L.position.set(0,0,0);Rt.position.set(0,0,0);L.rotation.set(0,0,0);Rt.rotation.set(0,0,0);for(const c of crumbs)sc.remove(c.m);crumbs.length=0;
-  cookie.position.set(0,.55,0);cookie.rotation.set(.12,0,0);cookie.scale.setScalar(.001);bend=0;t0=performance.now();
+  cookie.position.set(0,1.45,0);cookie.rotation.set(.15,RY,0);cookie.scale.setScalar(.001);bend=0;t0=performance.now();
   $('#slip').classList.remove('on');$('#again').classList.remove('on');$('#hint').style.opacity=1;}
 // sound: a short dry crunch
 let ac=null;function crunch(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;
@@ -80,7 +83,7 @@ function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,fal
 addEventListener('resize',size);size();reset();
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const k=(now-t0)/1000;
-  if(st==='whole'){const e=Math.min(1,k/.6);cookie.scale.setScalar(.001+(1-Math.pow(1-e,3))*1.35);cookie.position.y=.55+Math.sin(now/900)*.03;if(!drag){cookie.rotation.y=Math.sin(now/1600)*.22;bend+=(0-bend)*Math.min(1,dt*10);}
+  if(st==='whole'){const e=Math.min(1,k/.6);cookie.scale.setScalar(.001+(1-Math.pow(1-e,3))*1.6);cookie.position.y=1.45+Math.sin(now/900)*.03;if(!drag){cookie.rotation.y=RY+Math.sin(now/1600)*.22;bend+=(0-bend)*Math.min(1,dt*10);}
     L.rotation.y=-bend*.35;Rt.rotation.y=bend*.35;L.rotation.z=bend*.12;Rt.rotation.z=-bend*.12;L.position.x=-bend*.04;Rt.position.x=bend*.04;}
   else{const e=Math.min(1,k/.5),o=1-Math.pow(1-e,3);L.position.x=-.04-.4*o;Rt.position.x=.04+.4*o;L.rotation.y=-.35-.4*o;Rt.rotation.y=.35+.4*o;L.rotation.z=.12+.5*o;Rt.rotation.z=-.12-.5*o;L.position.y=Rt.position.y=-.2*o;
     for(const c of crumbs){c.v.y-=6*dt;c.m.position.addScaledVector(c.v,dt);if(c.m.position.y<.03){c.m.position.y=.03;c.v.multiplyScalar(.4);c.v.y=Math.abs(c.v.y)*.3;}c.m.rotation.x+=dt*4;}}
